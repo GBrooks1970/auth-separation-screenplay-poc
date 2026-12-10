@@ -1,15 +1,18 @@
 ---
 version: 1
 created: 2026-12-09T18:15Z
-updated: 2026-12-10T18:43Z
+updated: 2026-12-10T19:58Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: LIFECYCLE-P7-B3
-status: in-progress
+status: implemented
 approved: "2026-12-10"
 approved-by: project owner
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-10"
+delivered-by: Codex under owner authority
+pull-request: https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/13
+merge-commit: 05727aacf5cb83e084b524f35b7889603380bc63
 local-edition-created: 2026-12-10T18:41Z
 language: en-GB
 ---
@@ -77,5 +80,35 @@ Warn the maintainer if a previously recorded adoption becomes invalid.
 
 ## Outcome
 
-Approval recorded before guidance changes. The README and template are ready for checks.
-Record review evidence against the exact draft and verify the merge before closure.
+Verified on 10 December 2026. The owner authorised the merge of
+[PR 13](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/13). It merged at 19:52:58 UTC. The integrated tree
+matched the reviewed head `001a717` exactly. The [main checks](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/48633385504) passed.
+
+  - **Scope.** The approved plan and index preceded guidance. Only four
+    documentation files changed. The public decision above summarises the
+    approved scope by role. The maintainer retains the original wording.
+  - **Navigation.** The merged export resolved 37 references with exact case
+    and anchors. Removing the heading or breaking the index link failed.
+    Restoration passed. Tracked files stayed unchanged in the test exports.
+  - **Authority rehearsal.** On the identical reviewed tree, fixtures covered
+    a proposal, a reciprocal replacement and rejection of a broken reverse
+    link. Missing, withdrawn and superseded authority stopped simulated
+    starts, resumes, loops and delegation. This tested the written procedure
+    using examples. No autonomous agent run was exercised.
+  - **Auth.** With Python 3.12.16, .NET SDK 9.0.321 and npm 11.19.1,
+    clean installs, builds and verification passed on Node 20.20.2 and
+    22.23.5 (verification took 6.453 s and 6.328 s). Locally and in both
+    hosted jobs each implementation passed 30 scenarios and 135 steps.
+    Contract checks and local API checks and generation passed.
+  - **Publication.** The [Pages run](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/48633385622)
+    published the merged revision in deployment `8452349792`. The
+    [live reference](https://gbrooks1970.github.io/auth-separation-screenplay-poc/)
+    matched the local index exactly. The three API contracts and event
+    specification matched after normalising line endings. All returned HTTP 200.
+  - **Separate risk.** The unchanged development tree had seven audit findings
+    on the verification date. The production audit returned zero. The workflow
+    approval leaves dependency repair for a separate decision. All ten roadmap
+    tickets stay closed.
+
+The owner decides the separate review of this record. Recheck links after
+integration and preserve this evidence if later work changes the site or checks.
