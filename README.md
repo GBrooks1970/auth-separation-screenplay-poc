@@ -2,6 +2,55 @@
 
 > **Pedagogical multi-stack showcase:** A demonstration of Specification-Driven Development (SDD) integrated with Behaviour-Driven Development (BDD) using the Screenplay design pattern across separated Authentication (AuthN), Authorisation (AuthZ), and User Profile APIs.
 
+## Development Workflow
+
+All ten roadmap tickets are closed in backlog v6. The project contract requires specification
+first. Keep the canonical Gherkin and both implementations aligned.
+
+  - **What is authoritative now?** Read the [backlog](docs/backlog.md),
+    [plan index](docs/implementation-plans/_index.md) and [local decisions](#local-decisions-and-checks).
+    An older worklist or handover grants no new authority.
+  - **Does the change need a plan?** Record the reason for routine inspection,
+    planning, factual updates, handovers or corrections that preserve meaning.
+    Existing checks still apply. For substantive work use the
+    [plan template](docs/templates/implementation-plan.template.md), save and
+    index the full proposal, present it and wait for explicit approval of that version.
+  - **May work start or continue?** Record the owner, date, scope, version and
+    merge authority. Commit the approved plan and index first. Recheck before
+    starting, resuming, each loop and delegation. Stop on missing, stale,
+    conflicting or withdrawn permission. When unattended, record the hold
+    and next decision. For material changes preserve the old plan, link both
+    versions and seek fresh approval.
+  - **What proves delivery?** Run the checks below, including a failing control
+    and recovery. Inspect [CI](.github/workflows/ci.yml) on the exact draft
+    and integrated revisions. The owner decides each merge. Withdraw a failed
+    draft or propose a reviewed revert and repeat affected checks.
+  - **What remains?** Append commands, counts, skips, limitations, rollback
+    and open decisions to Outcome. Verify integration and any deployment before
+    dating delivery. Update the index and link [logs](docs/implementation-logs/)
+    and handover evidence. Ask the maintainer for private records when needed.
+    Keep public summaries role-based and usable from this checkout.
+
+Track `approved` and `delivered` independently. Use `pending` before each starts,
+`in-progress` during review or delivery and a quoted UTC date when achieved.
+Stop on `blocked`, `deferred`, `rejected`, `cancelled` or `superseded`. Preserve
+earned dates and record why work stopped. Recheck authority before continuing.
+See the [workflow decision](docs/implementation-plans/2026-12-10_lifecycle-p7-b3-workflow.md).
+
+### Local decisions and checks
+
+Follow the [contract](docs/project-contract.md). Start interface changes in the [OpenAPI and
+AsyncAPI specifications](specs/) and behaviour in the [canonical features](features/). Read
+the [monorepo decision](docs/adr/0001-strategy-3-phased-monorepo.md), [provider
+decision](docs/adr/0002-decouple-screenplay-provider.md) and [implementation
+logs](docs/implementation-logs/).
+
+Repeat on Node 20 and 22 with Python 3.12 and .NET 9. Run `python -m pip install -r
+sut-polyglot/python-authz/requirements.txt`, `npm ci`, `npm run build` and `npm run verify`.
+Check contract validation and 30 scenarios each against Node and the polyglot services. Run
+`npm run check:api-docs` and `npm run docs:api`. Verify the [Pages
+build](.github/workflows/pages.yml), deployed commit and all three live API references.
+
 ## Overview
 
 `auth-separation-screenplay-poc` demonstrates how a modern cloud architecture separates identity, access control, and user data into three distinct services, using a **single source of truth for business specifications and automated acceptance tests in the form of BDD Gherkin feature files (`features/`)**.
