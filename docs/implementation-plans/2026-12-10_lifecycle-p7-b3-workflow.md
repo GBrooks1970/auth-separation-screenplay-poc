@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-09T18:15Z
-updated: 2026-12-10T18:41Z
+updated: 2026-12-10T18:43Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: LIFECYCLE-P7-B3
-status: approved
+status: in-progress
 approved: "2026-12-10"
 approved-by: project owner
 merge-authority: owner
-delivered: pending
+delivered: in-progress
 local-edition-created: 2026-12-10T18:41Z
 language: en-GB
 ---
@@ -77,4 +77,5 @@ Warn the maintainer if a previously recorded adoption becomes invalid.
 
 ## Outcome
 
-Approval recorded before guidance changes. Integration and verification are pending.
+Approval recorded before guidance changes. The README and template are ready for checks.
+Record review evidence against the exact draft and verify the merge before closure.
