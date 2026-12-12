@@ -1,7 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 6 — **Phase 3 Operational Hardening & Maintenance Complete** (2026-09-09). Strategy 3 (Specification-First Monorepo with Phased Multi-Stack Parity).  
-**Last Updated:** 2026-09-09  
+**Version:** 7 — One unauthorised candidate, POC-CAND-01, added from the portfolio verdict-script survey (P-15) on 2026-12-12. Nothing is outstanding.  
+Version 6 — **Phase 3 Operational Hardening & Maintenance Complete** (2026-09-09). Strategy 3 (Specification-First Monorepo with Phased Multi-Stack Parity).  
+**Last Updated:** 2026-12-12  
 **Based on:** Design Specification Draft ([`../project-specs/potential-project-outlines/auth-separation-screenplay-poc.md`](../../project-specs/potential-project-outlines/auth-separation-screenplay-poc.md)) and Initial Code Review (`.review/CODE_REVIEW_Antigravity_v1_20260819T1000Z`)
 
 This backlog tracks the phased delivery of `auth-separation-screenplay-poc`. Ordering is by phase and priority score.
@@ -122,6 +123,22 @@ This backlog tracks the phased delivery of `auth-separation-screenplay-poc`. Ord
 
 ---
 
+## Candidates (not authorised)
+
+These are recorded for the owner. None is started or authorised, and each needs an implementation plan and owner approval first. They do not count as outstanding.
+
+#### POC-CAND-01: Count the scenarios `npm run verify` reports as passed — Score: 7
+**Priority Score:** Security Impact (1) + Breakage Probability (3) + Maintenance Burden (3) = **7 (LOW)**  
+**Status:** Candidate, added 2026-12-12. Not started and not authorised.  
+**Provenance:** Portfolio verdict-script survey (P-15), [section 2.1](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/portfolio-docs/PORTFOLIO_VERDICT_SCRIPT_NEGATIVE_CONTROLS_SURVEY_2026-12-12.md#21-gates-found-to-pass-on-empty-or-missing-input), read at main `ce388ca`.  
+**Problem:** Steps 5 and 6 of `scripts/verify.mjs` run Cucumber against the Node.js and polyglot SUTs and then print `All 30 BDD Scenarios passed 100% green` as fixed text. Cucumber fails the step if a scenario fails, but if a profile or path change made it run fewer scenarios, or none, the gate would still print 30 and pass. Step 3 counts the scenarios in the feature files, but nothing compares that count with what ran.  
+**Success Criteria:**
+- [ ] Each run's scenario count is read from Cucumber's own output (for example a JSON or message formatter) and compared with the step 3 count; a mismatch fails `verify`.
+- [ ] The printed line reports the counted number, not a fixed one.
+- [ ] A recorded negative control shows `verify` failing when fewer scenarios run than the feature files declare.
+
+---
+
 ## Risk Summary
 
 | Priority | Count | Status Distribution |
@@ -129,6 +146,6 @@ This backlog tracks the phased delivery of `auth-separation-screenplay-poc`. Ord
 | HIGH (20–30) | 0 | 1 Closed (POC-P3-02) |
 | MEDIUM (10–19) | 0 | 8 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05) |
 | LOW (0–9) | 0 | 1 Closed (POC-P3-03) |
-| **Total Outstanding** | **0** | None |
+| **Total Outstanding** | **0** | None. One unauthorised candidate (POC-CAND-01, LOW 7) is listed above. |
 | Resolved | 10 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05 |
 
