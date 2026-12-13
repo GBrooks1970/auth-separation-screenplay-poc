@@ -1,8 +1,9 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 7 — One unauthorised candidate, POC-CAND-01, added from the portfolio verdict-script survey (P-15) on 2026-12-12. Nothing is outstanding.  
+**Version:** 8 — A second unauthorised candidate, POC-CAND-02, added from P-15 batch 2 on 2026-12-13. Nothing is outstanding.  
+Version 7 — One unauthorised candidate, POC-CAND-01, added from the portfolio verdict-script survey (P-15) on 2026-12-12.  
 Version 6 — **Phase 3 Operational Hardening & Maintenance Complete** (2026-09-09). Strategy 3 (Specification-First Monorepo with Phased Multi-Stack Parity).  
-**Last Updated:** 2026-12-12  
+**Last Updated:** 2026-12-13  
 **Based on:** Design Specification Draft ([`../project-specs/potential-project-outlines/auth-separation-screenplay-poc.md`](../../project-specs/potential-project-outlines/auth-separation-screenplay-poc.md)) and Initial Code Review (`.review/CODE_REVIEW_Antigravity_v1_20260819T1000Z`)
 
 This backlog tracks the phased delivery of `auth-separation-screenplay-poc`. Ordering is by phase and priority score.
@@ -137,6 +138,15 @@ These are recorded for the owner. None is started or authorised, and each needs 
 - [ ] The printed line reports the counted number, not a fixed one.
 - [ ] A recorded negative control shows `verify` failing when fewer scenarios run than the feature files declare.
 
+#### POC-CAND-02: Prove the API reference and specification lint scripts fail on bad input — Score: 5
+**Priority Score:** Security Impact (1) + Breakage Probability (2) + Maintenance Burden (2) = **5 (LOW)**  
+**Status:** Candidate, added 2026-12-13. Not started and not authorised.  
+**Provenance:** Portfolio [verdict-script survey](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/portfolio-docs/PORTFOLIO_VERDICT_SCRIPT_NEGATIVE_CONTROLS_SURVEY_2026-12-12.md) (P-15), read at `ce388ca` and re-checked at `56fee8e`, under the owner-approved [batch 2 plan](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-12_p15-phase1-batch2-sort-remaining-rows.md).  
+**Problem:** The repository has no unit tests, so nothing proves that `scripts/check-api-docs.mjs` (`check:api-docs`, the Pages "Check API reference" step), `scripts/validate-asyncapi.mjs` or `scripts/validate-gherkin.mjs` fails on a missing, empty or malformed input. The last two are also outside the `verify` chain, which re-implements them. `check-api-docs.mjs` imports `js-yaml`, which is not a declared devDependency.  
+**Success Criteria:**
+- [ ] One bad-input fixture per script, with a test that expects a non-zero exit.
+- [ ] Either the two lint scripts join `verify`, or the duplicate logic in `verify.mjs` is removed and they are called instead.
+
 ---
 
 ## Risk Summary
@@ -146,6 +156,6 @@ These are recorded for the owner. None is started or authorised, and each needs 
 | HIGH (20–30) | 0 | 1 Closed (POC-P3-02) |
 | MEDIUM (10–19) | 0 | 8 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05) |
 | LOW (0–9) | 0 | 1 Closed (POC-P3-03) |
-| **Total Outstanding** | **0** | None. One unauthorised candidate (POC-CAND-01, LOW 7) is listed above. |
+| **Total Outstanding** | **0** | None. Two unauthorised candidates (POC-CAND-01, LOW 7; POC-CAND-02, LOW 5) are listed above. |
 | Resolved | 10 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05 |
 
