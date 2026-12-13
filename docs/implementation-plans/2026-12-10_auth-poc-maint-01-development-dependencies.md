@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-10T20:02Z
-updated: 2026-12-13T21:27Z
+updated: 2026-12-13T21:35Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: AUTH-POC-MAINT-01
-status: approved
+status: in-progress
 approved: "2026-12-13"
 approved-by: project owner
 merge-authority: owner
-delivered: pending
+delivered: in-progress
 language: en-GB
 ---
 
@@ -185,3 +185,25 @@ The approval commit precedes implementation. Main at `434e1ce` includes
 the workflow delivery record from PR 14 and the two later backlog candidates.
 Both candidates remain outside this repair. The original lock blob and
 the vendored provider's SHA-512 match the reviewed baseline.
+
+### Local verification on 13 December 2026
+
+The approval and index were committed in `02ae0a2`. The dependency change
+in `08c1020` passed the [local checks and controls](../implementation-logs/2026-12-13_auth-poc-maint-01-development-dependencies.md).
+
+  - **Selection.** With identical transitive updates the native range left
+    two moderate findings. The scoped glob 14.0.9 override cleared both.
+    npm selected minimatch 11.0.13, one patch above the anticipated version.
+    The old cross-spawn path disappeared. The direct parsers and provider
+    were unchanged.
+  - **Coverage.** Each runtime passed 30 scenarios and 135 steps on each
+    implementation. The message reports match by feature, scenario and
+    ordered step text. A broken binding failed verification on both runtimes.
+    Restoring the original file restored both green runs.
+  - **Risk.** The glob override remains outside the runner's declared range.
+    The exercised paths matched on Windows and Linux. Review the override
+    at every runner upgrade using the [removal criteria](../backlog.md#maintenance).
+  - **Handover.** Require both hosted jobs on the reviewed head. The owner
+    decides the merge. Repeat acceptance on the integrated commit and
+    verify the deployed Pages revision, index and four contracts before
+    closing the maintenance entry. The rollback instructions above apply.
