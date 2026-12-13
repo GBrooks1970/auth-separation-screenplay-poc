@@ -1,6 +1,9 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 8 — A second unauthorised candidate, POC-CAND-02, added from P-15 batch 2 on 2026-12-13. Nothing is outstanding.  
+**Version:** 9. One approved tooling repair is in progress. The ten roadmap tickets remain closed.
+
+Version 8 recorded POC-CAND-02 from P-15 batch 2 on 2026-12-13. Nothing was outstanding.
+
 Version 7 — One unauthorised candidate, POC-CAND-01, added from the portfolio verdict-script survey (P-15) on 2026-12-12.  
 Version 6 — **Phase 3 Operational Hardening & Maintenance Complete** (2026-09-09). Strategy 3 (Specification-First Monorepo with Phased Multi-Stack Parity).  
 **Last Updated:** 2026-12-13  
@@ -124,6 +127,25 @@ This backlog tracks the phased delivery of `auth-separation-screenplay-poc`. Ord
 
 ---
 
+## Maintenance
+
+### AUTH-POC-MAINT-01. Repair development dependencies
+
+The project owner approved [v1](implementation-plans/2026-12-10_auth-poc-maint-01-development-dependencies.md)
+on 2026-12-13. The baseline has seven affected npm entries in development
+and none in production. As with POC-P3-02, the working priority is high
+(20 points for security impact 8, breakage probability 6 and maintenance
+burden 6). The [local verification log](implementation-logs/2026-12-13_auth-poc-maint-01-development-dependencies.md)
+records the comparison and controls.
+
+  - [x] Clear both audits locally without changing the provider, contracts or Node matrix.
+  - [x] Preserve discovery and execution on both targets. Check a failed binding and recovery.
+  - [ ] Verify both hosted jobs, integrated checks and the deployed API reference.
+
+Review the scoped glob override at each Cucumber upgrade. Remove it in a
+separately verified change once the runner supports both Node versions with
+a clean native dependency tree and passes the discovery and parity checks.
+
 ## Candidates (not authorised)
 
 These are recorded for the owner. None is started or authorised, and each needs an implementation plan and owner approval first. They do not count as outstanding.
@@ -153,9 +175,9 @@ These are recorded for the owner. None is started or authorised, and each needs 
 
 | Priority | Count | Status Distribution |
 |---|---|---|
-| HIGH (20–30) | 0 | 1 Closed (POC-P3-02) |
+| HIGH (20–30) | 1 | AUTH-POC-MAINT-01 in progress, 1 closed (POC-P3-02) |
 | MEDIUM (10–19) | 0 | 8 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05) |
 | LOW (0–9) | 0 | 1 Closed (POC-P3-03) |
-| **Total Outstanding** | **0** | None. Two unauthorised candidates (POC-CAND-01, LOW 7; POC-CAND-02, LOW 5) are listed above. |
+| **Total Outstanding** | **1** | AUTH-POC-MAINT-01. The two unauthorised candidates remain excluded. |
 | Resolved | 10 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05 |
 
