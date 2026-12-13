@@ -1,15 +1,18 @@
 ---
 version: 1
 created: 2026-12-10T20:02Z
-updated: 2026-12-13T21:39Z
+updated: 2026-12-13T21:47Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: AUTH-POC-MAINT-01
-status: in-progress
+status: implemented
 approved: "2026-12-13"
 approved-by: project owner
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-13"
+delivered-by: Codex under owner authority
+pull-request: https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/18
+merge-commit: ee07451ae08e3b288bfdef03c076e8ac3b79b853
 language: en-GB
 ---
 
@@ -217,3 +220,45 @@ artefacts. Node 20.20.2 and 22.23.5 each reported zero npm findings,
 30 passing scenarios and 135 passing steps per target. GitHub warned that
 the checkout and setup actions now execute on Node 24. The project test
 matrix remains unchanged. Check the latest head before deciding the merge.
+
+### Delivery on 13 December 2026
+
+The project owner authorised marking PR 18 ready, merging it and recording
+delivery after verification. The [final draft checks](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49167397786)
+passed on `786a7b9`. GitHub merged the PR at 21:44:18 UTC. The
+[main revision](https://github.com/GBrooks1970/auth-separation-screenplay-poc/commit/ee07451ae08e3b288bfdef03c076e8ac3b79b853)
+has exactly the reviewed file tree.
+
+  - **Hosted verification.** [Main CI](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49167926197)
+    passed all 14 steps in each job with no skips. On Node 20.20.2 and
+    22.23.5, both the reference and polyglot implementations passed
+    30 scenarios and 135 steps per run.
+  - **Dependencies.** Clean exports of `ee07451` used npm 11.19.1, Python
+    3.12.16 and .NET SDK 9.0.321. On each Node version, `npm ci` preserved
+    lock blob `7398a98dffd3ed9c2917f8327527a1d1275e6eb7`.
+    `npm ls --all` passed and `npm explain glob` confirmed the scoped
+    override. Both `npm audit --json` and `npm audit --omit=dev --json`
+    returned zero findings and exit 0, including the repeats with
+    `--package-lock-only`. The original full audit had seven affected
+    entries. Production stayed at zero.
+  - **Local verification.** All three lints, the build, `npm run verify`,
+    `npm run check:api-docs` and `npm run docs:api` passed on both runtimes.
+    Verification took 12.353 s and 18.543 s respectively. The four
+    execution reports matched the baseline by feature, scenario name and
+    ordered step text. The service ports were free after each run.
+  - **Controls.** On each runtime a broken binding caused exit 1 with three
+    undefined scenarios. Restoring the original bytes returned both targets
+    to green. Windows and Linux agreed on nine features, six support files
+    and two of three fixtures after exclusion. The unfiltered control found
+    all three.
+  - **Publication.** The [Pages build and deployment](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49167926139)
+    passed all 13 steps. Deployment `8519942593` succeeded at 21:44:47 UTC
+    for the merged SHA. The [live index](https://gbrooks1970.github.io/auth-separation-screenplay-poc/)
+    (74,538 bytes), three OpenAPI contracts and the AsyncAPI contract all
+    returned HTTP 200 and matched a clean Linux build byte for byte. The
+    Windows YAML copies differed only in line endings.
+  - **Follow-up.** The scoped glob override crosses the runner's declared
+    range. Retain the [removal criteria](../backlog.md#maintenance).
+    The existing reflect-metadata deprecation and GitHub Actions runtime
+    warnings remain outside this repair. The owner decides the separate
+    delivery record merge. Neither backlog candidate was started.

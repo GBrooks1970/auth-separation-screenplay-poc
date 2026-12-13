@@ -1,7 +1,7 @@
 ---
-version: 6
+version: 7
 created: 2026-12-10T18:41Z
-updated: 2026-12-13T21:39Z
+updated: 2026-12-13T21:47Z
 project: auth-separation-screenplay-poc
 type: implementation-plan-index
 language: en-GB
@@ -14,5 +14,5 @@ seeking approval. Keep older versions linked when a design changes.
 
 | Item | Design | Decision | Delivery |
 |---|---|---|---|
-| AUTH-POC-MAINT-01 | [Auth POC development dependencies v1](2026-12-10_auth-poc-maint-01-development-dependencies.md) | Approved by the project owner on 2026-12-13 | in-progress, [local checks](../implementation-logs/2026-12-13_auth-poc-maint-01-development-dependencies.md) and [PR 18](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/18) |
+| AUTH-POC-MAINT-01 | [Auth POC development dependencies v1](2026-12-10_auth-poc-maint-01-development-dependencies.md) | Approved by the project owner on 2026-12-13 | [PR 18](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/18) implemented and [verified on main](2026-12-10_auth-poc-maint-01-development-dependencies.md#delivery-on-13-december-2026) on 2026-12-13. [Local checks](../implementation-logs/2026-12-13_auth-poc-maint-01-development-dependencies.md) |
 | LIFECYCLE-P7-B3 | [Development workflow v1](2026-12-10_lifecycle-p7-b3-workflow.md) | Approved by the project owner on 2026-12-10 | Implemented and verified 2026-12-10 in [PR 13](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/13). |

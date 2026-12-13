@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 9. One approved tooling repair is in progress. The ten roadmap tickets remain closed.
+**Version:** 10. AUTH-POC-MAINT-01 closed on 2026-12-13. The ten roadmap tickets remain closed.
+
+Version 9 opened the approved tooling repair on 2026-12-13.
 
 Version 8 recorded POC-CAND-02 from P-15 batch 2 on 2026-12-13. Nothing was outstanding.
 
@@ -131,16 +133,18 @@ This backlog tracks the phased delivery of `auth-separation-screenplay-poc`. Ord
 
 ### AUTH-POC-MAINT-01. Repair development dependencies
 
-The project owner approved [v1](implementation-plans/2026-12-10_auth-poc-maint-01-development-dependencies.md)
-on 2026-12-13. The baseline has seven affected npm entries in development
-and none in production. As with POC-P3-02, the working priority is high
+**Closed on 2026-12-13.** The project owner approved [v1](implementation-plans/2026-12-10_auth-poc-maint-01-development-dependencies.md)
+and the merge of [PR 18](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/18).
+[Verification on main](implementation-plans/2026-12-10_auth-poc-maint-01-development-dependencies.md#delivery-on-13-december-2026)
+confirmed that the full audit fell from seven affected entries to zero.
+Production stayed at zero. As with POC-P3-02, the priority was high
 (20 points for security impact 8, breakage probability 6 and maintenance
 burden 6). The [local verification log](implementation-logs/2026-12-13_auth-poc-maint-01-development-dependencies.md)
 records the comparison and controls.
 
   - [x] Clear both audits locally without changing the provider, contracts or Node matrix.
   - [x] Preserve discovery and execution on both targets. Check a failed binding and recovery.
-  - [ ] Verify both hosted jobs, integrated checks and the deployed API reference.
+  - [x] Verify both hosted jobs, integrated checks and the deployed API reference.
 
 Review the scoped glob override at each Cucumber upgrade. Remove it in a
 separately verified change once the runner supports both Node versions with
@@ -175,9 +179,9 @@ These are recorded for the owner. None is started or authorised, and each needs 
 
 | Priority | Count | Status Distribution |
 |---|---|---|
-| HIGH (20–30) | 1 | AUTH-POC-MAINT-01 in progress, 1 closed (POC-P3-02) |
+| HIGH (20–30) | 0 | 2 closed (POC-P3-02, AUTH-POC-MAINT-01) |
 | MEDIUM (10–19) | 0 | 8 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05) |
 | LOW (0–9) | 0 | 1 Closed (POC-P3-03) |
-| **Total Outstanding** | **1** | AUTH-POC-MAINT-01. The two unauthorised candidates remain excluded. |
-| Resolved | 10 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05 |
+| **Total Outstanding** | **0** | The two unauthorised candidates remain excluded. |
+| Resolved | 11 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01 |
 
