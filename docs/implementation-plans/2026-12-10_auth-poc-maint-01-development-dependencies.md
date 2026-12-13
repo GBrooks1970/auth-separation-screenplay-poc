@@ -1,7 +1,7 @@
 ---
 version: 1
 created: 2026-12-10T20:02Z
-updated: 2026-12-13T21:35Z
+updated: 2026-12-13T21:39Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: AUTH-POC-MAINT-01
@@ -207,3 +207,13 @@ in `08c1020` passed the [local checks and controls](../implementation-logs/2026-
     decides the merge. Repeat acceptance on the integrated commit and
     verify the deployed Pages revision, index and four contracts before
     closing the maintenance entry. The rollback instructions above apply.
+
+### Draft review
+
+[PR 18](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/18)
+opened on 13 December. Its [first CI run](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49167219130)
+on `1262204` passed all 14 steps in each job with no skips or uploaded
+artefacts. Node 20.20.2 and 22.23.5 each reported zero npm findings,
+30 passing scenarios and 135 passing steps per target. GitHub warned that
+the checkout and setup actions now execute on Node 24. The project test
+matrix remains unchanged. Check the latest head before deciding the merge.
