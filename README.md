@@ -47,7 +47,7 @@ logs](docs/implementation-logs/).
 
 Repeat on Node 20 and 22 with Python 3.12 and .NET 9. Run `python -m pip install -r
 sut-polyglot/python-authz/requirements.txt`, `npm ci`, `npm run build` and `npm run verify`.
-Check contract validation and 30 scenarios each against Node and the polyglot services. Run
+Check contract validation and 36 scenarios each against Node and the polyglot services. Run
 `npm run check:api-docs` and `npm run docs:api`. Verify the [Pages
 build](.github/workflows/pages.yml), deployed commit and all three live API references.
 
@@ -60,6 +60,13 @@ build](.github/workflows/pages.yml), deployed commit and all three live API refe
 - **Authentication API (AuthN):** Establishes **who the user is** (sign-in, identity verification, JWT token issuance & revocation).
 - **Authorisation API (AuthZ):** Establishes **what an authenticated user is allowed to do** (RBAC, dynamic policy evaluation, access decisions).
 - **User Profile API:** Manages **application-specific user details** (name, contact info, preferences linked by `user_id`).
+
+**How the services enforce the separation:**
+
+- Every protected endpoint (AuthN logout, every `/authz/*` and every `/profiles/*` endpoint) requires a bearer JWT, which is verified by AuthN's `/auth/verify`. A missing, forged, expired or revoked token gets 401.
+- AuthZ takes the subject from the token and the role from its own records. A request that claims a different `user_id` or `role` is denied.
+- The User Profile API asks AuthZ before every write (PUT, PATCH, DELETE), forwarding the caller's token. A DENIED decision returns 403 and changes nothing. Reads need only a valid token.
+- AuthN publishes its real signing key at `/.well-known/jwks.json`.
 - **Audit Store:** Records asynchronous audit event streams (`audit.access_decision_logged`, `user.authenticated`, `profile.updated`).
 
 ## Contracts & Documentation
@@ -81,9 +88,9 @@ This single command orchestrates the end-to-end verification pipeline (`scripts/
 0. **Scenario-count negative controls:** Runs the `node:test` cases in `scripts/tests/scenario-count.test.mjs`, which prove the count in steps 5 and 6 fails when fewer scenarios, or none, finish.
 1. **OpenAPI 3.1 Contract Specifications (`specs/`):** Validates OpenAPI headers and schemas across AuthN, AuthZ, and User Profile specifications.
 2. **AsyncAPI 3.0 Event Specifications (`specs/`):** Validates the asynchronous event bus contract via `@asyncapi/parser`.
-3. **BDD Gherkin Feature Suite (`features/`):** Validates structural integrity and single-feature boundaries across 30 canonical scenarios via `@cucumber/gherkin`.
+3. **BDD Gherkin Feature Suite (`features/`):** Validates structural integrity and single-feature boundaries across 36 canonical scenarios via `@cucumber/gherkin`.
 4. **Project Governance Alignment:** Validates synchronization between `docs/project-contract.md` and `docs/backlog.md`.
-5. **Node.js Reference SUT Execution:** Spawns in-process Node.js services and runs the BDD scenarios via Cucumber Screenplay pattern. The step counts the scenarios Cucumber finished, from its message output, and fails unless they equal the step 3 count (30 today).
+5. **Node.js Reference SUT Execution:** Spawns in-process Node.js services and runs the BDD scenarios via Cucumber Screenplay pattern. The step counts the scenarios Cucumber finished, from its message output, and fails unless they equal the step 3 count (36 today).
 6. **Polyglot Multi-Stack SUT Execution:** Spawns live heterogeneous microservices (Node.js AuthN, Python FastAPI AuthZ, and C# ASP.NET Core User Profile) and re-runs the BDD scenarios verifying contract interchangeability, with the same count check as step 5.
 
 Additional developer quality commands:

@@ -1,11 +1,11 @@
 ---
 version: 2
 created: 2026-12-15T17:40Z
-updated: 2026-12-15T18:13Z
+updated: 2026-12-15T18:40Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-03
-status: approved
+status: in-progress
 approved: "2026-12-15"
 approved-by: project owner
 merge-authority: owner, given separately for each PR
@@ -310,4 +310,17 @@ Each implementation PR has its own tests-first commit, fix commit and CI, and en
 
 ## Outcome
 
-Not started.
+- **Implementation, 2026-12-15:** three stacked branches, each with tests first:
+
+  | Branch | Tests | Fix | Before the fix, both servers |
+  |---|---|---|---|
+  | `fix/poc-cand-03-authn` | `a421012` | `3ef441a` | 32 scenarios, 3 failed |
+  | `fix/poc-cand-03-authz` | `8459b4e` | `419104c` | 34 scenarios, 2 failed |
+  | `fix/poc-cand-03-userprofile` | `b03b5df` | `6f3f84f` | 36 scenarios, 3 failed |
+
+  After the last fix, `verify` reports 36 of 36 on both servers, and the probes give 403 for Bob's writes to Alice's profile and 401 for forged tokens and the bypass header. See the [implementation log](../implementation-logs/2026-12-15_poc-cand-03-enforce-profile-authorisation.md) and [walkthrough](../walkthroughs/2026-12-15_poc-cand-03-enforce-profile-authorisation.md).
+- **Differences from the plan:**
+  - 36 scenarios, not 35: Bob's logout scenario was added, because the hard-coded `usr_alice_123` would pass a check on Alice's logout.
+  - The User Profile services call AuthZ at `127.0.0.1:3002` by default. On this host, `localhost` costs about 2 seconds per call to Python AuthZ, which listens on IPv4 only.
+  - R-04's undeclared `js-yaml` is already in POC-CAND-02, so only R-02's remaining parts became a new candidate (POC-CAND-04).
+- **Still to record:** the PRs, their CI, the merges and main CI.

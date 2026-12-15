@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { stageManager } from '../support/stage.js';
 import { AuthenticateWith } from '../screenplay/tasks/AuthenticateWith.js';
 import { CheckPermission } from '../screenplay/tasks/CheckPermission.js';
-import { ReplaceProfile } from '../screenplay/tasks/ManageProfile.js';
+import { ReplaceProfile, RetrieveProfile } from '../screenplay/tasks/ManageProfile.js';
+import { TheLastResponse } from '../screenplay/questions/TheLastResponse.js';
+import { TheAccessDecision } from '../screenplay/questions/TheAccessDecision.js';
 import { TheEmittedEvents } from '../screenplay/questions/TheEmittedEvents.js';
 import { HoldTokens } from '../screenplay/abilities/HoldTokens.js';
 import type { DomainEvent } from '../sut/types.js';
@@ -107,14 +109,29 @@ When('{word} submits profile updates to the User Profile API with her bearer tok
   await actor.attemptsTo(ReplaceProfile.withDetails(tokens.userId || 'usr_alice_123', 'Alice E2E Updated', 'alice.e2e@example.com', 'dark'));
 });
 
-Then('the updated profile details should be persisted', function () {
-  // Verified by status 200 and subsequent event
+Then('the updated profile details should be persisted', async function () {
+  const actor = stageManager.theActorInTheSpotlight();
+  const tokens = actor.abilityTo(HoldTokens);
+  await actor.attemptsTo(RetrieveProfile.forUser(tokens.userId || 'usr_alice_123'));
+  const status = await actor.answer(TheLastResponse.statusCode());
+  const body = await actor.answer(TheLastResponse.body());
+  assert.equal(status, 200, `Expected the profile to read back with status 200, got ${status}`);
+  assert.equal(body.name, 'Alice E2E Updated');
+  assert.equal(body.email, 'alice.e2e@example.com');
 });
 
 Then('audit events for authentication, authorisation, and profile update should all be emitted', async function () {
   const actor = stageManager.theActorInTheSpotlight();
   const auditEvents = await actor.answer(TheEmittedEvents.onChannel('audit.events'));
-  assert.ok(auditEvents.length >= 3, `Expected at least 3 audit events, got ${auditEvents.length}`);
+  for (const sourceEvent of ['UserAuthenticated', 'AccessDecisionLogged', 'ProfileUpdated']) {
+    const record = auditEvents.find(
+      (event) =>
+        event.name === 'AuditRecordLogged' &&
+        event.payload.event_name === sourceEvent &&
+        event.payload.actor_id === 'usr_alice_123'
+    );
+    assert.ok(record, `Expected an AuditRecordLogged record for ${sourceEvent} with actor usr_alice_123`);
+  }
 });
 
 When('{word} attempts to update Alice\'s profile {string} without permission', async function (_pronoun: string, aliceUserId: string) {
@@ -122,11 +139,31 @@ When('{word} attempts to update Alice\'s profile {string} without permission', a
   await actor.attemptsTo(CheckPermission.forActionOnResource('UPDATE', 'UserProfile', aliceUserId));
 });
 
-Then('the AuthZ evaluation should result in {string}', function (_expectedDecision: string) {
-  // Checked in preceding step
+Then('the AuthZ evaluation should result in {string}', async function (expectedDecision: string) {
+  const actor = stageManager.theActorInTheSpotlight();
+  const decision = await actor.answer(TheAccessDecision.outcome());
+  assert.equal(decision, expectedDecision);
 });
 
+When(
+  '{word} submits profile updates for {string} to the User Profile API with his bearer token',
+  async function (_pronoun: string, profileUserId: string) {
+    const actor = stageManager.theActorInTheSpotlight();
+    await actor.attemptsTo(ReplaceProfile.withDetails(profileUserId, 'Hacked by Bob', 'bob@example.com', 'light'));
+  }
+);
+
 Then('the User Profile API should reject the request with status {int}', async function (expectedStatus: number) {
-  // Simulating gateway / service boundary denial where AuthZ decision blocked access
-  assert.equal(expectedStatus, 403);
+  const actor = stageManager.theActorInTheSpotlight();
+  const status = await actor.answer(TheLastResponse.statusCode());
+  assert.equal(status, expectedStatus, `Expected the User Profile API to answer ${expectedStatus}, got ${status}`);
+});
+
+Then('the profile of {string} should still have name {string}', async function (profileUserId: string, expectedName: string) {
+  const actor = stageManager.theActorInTheSpotlight();
+  await actor.attemptsTo(RetrieveProfile.forUser(profileUserId));
+  const status = await actor.answer(TheLastResponse.statusCode());
+  const body = await actor.answer(TheLastResponse.body());
+  assert.equal(status, 200, `Expected the profile to read back with status 200, got ${status}`);
+  assert.equal(body.name, expectedName);
 });

@@ -19,6 +19,19 @@ Given('{word} is an authenticated user', function (actorName: string) {
   actor.abilityTo(HoldTokens).set({ userId, token, username: `${actorName.toLowerCase()}@example.com` });
 });
 
+Given('{word} holds a forged bearer token for user ID {string}', function (actorName: string, userId: string) {
+  const actor = stageManager.actorNamed(actorName);
+  actor.abilityTo(HoldTokens).set({ userId, token: 'not-a-jwt', username: `${actorName.toLowerCase()}@example.com` });
+});
+
+When(
+  'the caller requests deletion of profile {string} with only an x-bypass-auth header',
+  async function (profileUserId: string) {
+    const actor = stageManager.theActorInTheSpotlight();
+    await actor.attemptsTo(DeleteProfile.forUserWithOnlyHeaders(profileUserId, { 'x-bypass-auth': '1' }));
+  }
+);
+
 Given('an unauthenticated request without a bearer token', function () {
   const actor = stageManager.actorNamed('Anonymous');
   actor.abilityTo(HoldTokens).clear();

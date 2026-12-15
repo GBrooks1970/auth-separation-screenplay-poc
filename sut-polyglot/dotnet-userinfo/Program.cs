@@ -49,12 +49,94 @@ ConcurrentDictionary<string, UserProfileRecord> InitialiseProfiles() =>
 
 var profiles = InitialiseProfiles();
 
-// Helper to check authentication
-bool IsAuthenticated(HttpContext context)
+var authnUrl = Environment.GetEnvironmentVariable("AUTHN_URL") ?? "http://localhost:3001";
+// Python AuthZ listens on IPv4 only; 127.0.0.1 avoids a slow IPv6 attempt on "localhost".
+var authzUrl = Environment.GetEnvironmentVariable("AUTHZ_URL") ?? "http://127.0.0.1:3002";
+
+// The User Profile API trusts no header by itself. Every request needs a bearer token that
+// AuthN verifies; every write (action not null) also needs a PERMITTED decision from AuthZ
+// for the caller on the target profile. Returns null when the request may proceed.
+async Task<IResult?> GuardAsync(HttpContext context, string profileUserId, string? action)
 {
-    var authHeader = context.Request.Headers["Authorization"].ToString();
-    var bypassHeader = context.Request.Headers["x-bypass-auth"].ToString();
-    return !string.IsNullOrWhiteSpace(authHeader) || !string.IsNullOrWhiteSpace(bypassHeader);
+    var header = context.Request.Headers["Authorization"].ToString();
+    var token = header.StartsWith("Bearer ", StringComparison.Ordinal) ? header["Bearer ".Length..].Trim() : string.Empty;
+    if (string.IsNullOrEmpty(token))
+    {
+        return Results.Json(
+            new ErrorResponse { Code = "UNAUTHENTICATED", Message = "Authentication token is required to access user profile" },
+            statusCode: 401
+        );
+    }
+
+    var client = httpClientFactory.CreateClient();
+    client.Timeout = TimeSpan.FromSeconds(5);
+
+    try
+    {
+        var verifyBody = new StringContent(JsonSerializer.Serialize(new { token }), Encoding.UTF8, "application/json");
+        using var verified = await client.PostAsync($"{authnUrl}/auth/verify", verifyBody);
+        if ((int)verified.StatusCode != 200)
+        {
+            return Results.Json(new ErrorResponse { Code = "INVALID_TOKEN", Message = "Invalid, expired or revoked token" }, statusCode: 401);
+        }
+    }
+    catch (Exception)
+    {
+        return Results.Json(new ErrorResponse { Code = "AUTHN_UNAVAILABLE", Message = "The AuthN service could not be reached" }, statusCode: 503);
+    }
+
+    if (action is null)
+    {
+        return null;
+    }
+
+    try
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"{authzUrl}/authz/check-permission")
+        {
+            Content = new StringContent(
+                JsonSerializer.Serialize(new { action, resource = "UserProfile", resource_owner_id = profileUserId }),
+                Encoding.UTF8,
+                "application/json")
+        };
+        request.Headers.TryAddWithoutValidation("Authorization", $"Bearer {token}");
+        using var decision = await client.SendAsync(request);
+        var text = await decision.Content.ReadAsStringAsync();
+        string? outcome = null;
+        string? reason = null;
+        try
+        {
+            using var document = JsonDocument.Parse(text);
+            if (document.RootElement.TryGetProperty("decision", out var d)) outcome = d.GetString();
+            if (document.RootElement.TryGetProperty("reason", out var r)) reason = r.GetString();
+        }
+        catch (JsonException)
+        {
+            // Treated below as an unexpected AuthZ answer.
+        }
+
+        var status = (int)decision.StatusCode;
+        if (status == 200 && outcome == "PERMITTED")
+        {
+            return null;
+        }
+        if (status == 403)
+        {
+            return Results.Json(
+                new ErrorResponse { Code = "FORBIDDEN", Message = reason ?? $"AuthZ denied {action} on profile {profileUserId}" },
+                statusCode: 403
+            );
+        }
+        if (status == 401)
+        {
+            return Results.Json(new ErrorResponse { Code = "INVALID_TOKEN", Message = "AuthZ rejected the bearer token" }, statusCode: 401);
+        }
+        return Results.Json(new ErrorResponse { Code = "AUTHZ_UNAVAILABLE", Message = $"AuthZ answered {status}" }, statusCode: 503);
+    }
+    catch (Exception)
+    {
+        return Results.Json(new ErrorResponse { Code = "AUTHZ_UNAVAILABLE", Message = "The AuthZ service could not be reached" }, statusCode: 503);
+    }
 }
 
 // Helper to emit events to broker
@@ -116,14 +198,12 @@ app.MapGet("/docs", () =>
 });
 
 // 2. GET /profiles/{userId}
-app.MapGet("/profiles/{userId}", (string userId, HttpContext context) =>
+app.MapGet("/profiles/{userId}", async (string userId, HttpContext context) =>
 {
-    if (!IsAuthenticated(context))
+    var refusal = await GuardAsync(context, userId, null);
+    if (refusal is not null)
     {
-        return Results.Json(
-            new ErrorResponse { Code = "UNAUTHENTICATED", Message = "Authentication token is required to access user profile" },
-            statusCode: 401
-        );
+        return refusal;
     }
 
     if (!profiles.TryGetValue(userId, out var profile))
@@ -140,12 +220,10 @@ app.MapGet("/profiles/{userId}", (string userId, HttpContext context) =>
 // 3. PUT /profiles/{userId}
 app.MapPut("/profiles/{userId}", async (string userId, [FromBody] UpdateProfileRequest body, HttpContext context) =>
 {
-    if (!IsAuthenticated(context))
+    var refusal = await GuardAsync(context, userId, "UPDATE");
+    if (refusal is not null)
     {
-        return Results.Json(
-            new ErrorResponse { Code = "UNAUTHENTICATED", Message = "Authentication token is required to access user profile" },
-            statusCode: 401
-        );
+        return refusal;
     }
 
     if (!string.IsNullOrWhiteSpace(body.Email) && !body.Email.Contains('@'))
@@ -194,12 +272,10 @@ app.MapPut("/profiles/{userId}", async (string userId, [FromBody] UpdateProfileR
 // 4. PATCH /profiles/{userId}
 app.MapPatch("/profiles/{userId}", async (string userId, [FromBody] UpdateProfileRequest body, HttpContext context) =>
 {
-    if (!IsAuthenticated(context))
+    var refusal = await GuardAsync(context, userId, "UPDATE");
+    if (refusal is not null)
     {
-        return Results.Json(
-            new ErrorResponse { Code = "UNAUTHENTICATED", Message = "Authentication token is required to access user profile" },
-            statusCode: 401
-        );
+        return refusal;
     }
 
     if (!string.IsNullOrWhiteSpace(body.Email) && !body.Email.Contains('@'))
@@ -254,12 +330,10 @@ app.MapPatch("/profiles/{userId}", async (string userId, [FromBody] UpdateProfil
 // 5. DELETE /profiles/{userId}
 app.MapDelete("/profiles/{userId}", async (string userId, HttpContext context) =>
 {
-    if (!IsAuthenticated(context))
+    var refusal = await GuardAsync(context, userId, "DELETE");
+    if (refusal is not null)
     {
-        return Results.Json(
-            new ErrorResponse { Code = "UNAUTHENTICATED", Message = "Authentication token is required to access user profile" },
-            statusCode: 401
-        );
+        return refusal;
     }
 
     if (!profiles.TryRemove(userId, out _))

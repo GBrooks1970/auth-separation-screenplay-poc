@@ -29,3 +29,15 @@ Feature: User Profile Update and Preference Modification
     When he requests deletion of his profile
     Then the response status code should be 204
     And subsequent retrieval of profile "usr_bob_456" should return status 404
+
+  Scenario: A profile update with a forged bearer token is refused
+    Given Alice holds a forged bearer token for user ID "usr_alice_123"
+    When she replaces her profile with name "Mallory", email "mallory@example.com", and theme "dark"
+    Then the response status code should be 401
+    And the error code should be "INVALID_TOKEN"
+
+  Scenario: The x-bypass-auth header grants no access
+    Given an unauthenticated request without a bearer token
+    When the caller requests deletion of profile "usr_alice_123" with only an x-bypass-auth header
+    Then the response status code should be 401
+    And the error code should be "UNAUTHENTICATED"

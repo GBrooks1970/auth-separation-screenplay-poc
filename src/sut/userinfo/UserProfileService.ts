@@ -45,8 +45,72 @@ export class UserProfileService {
 
   constructor(
     private port: number = 3003,
-    private eventBus: EventBus = globalEventBus
+    private eventBus: EventBus = globalEventBus,
+    private authnUrl: string = process.env.AUTHN_URL || 'http://localhost:3001',
+    private authzUrl: string = process.env.AUTHZ_URL || 'http://127.0.0.1:3002'
   ) {}
+
+  /**
+   * The User Profile API trusts no header by itself. Every request needs a bearer token that
+   * AuthN verifies; every write also needs a PERMITTED decision from AuthZ for the caller on
+   * the target profile. Returns null when the request may proceed, or the error to send.
+   */
+  private async guard(
+    req: IncomingMessage,
+    method: string,
+    profileUserId: string
+  ): Promise<{ status: number; error: { code: string; message: string } } | null> {
+    const header = req.headers.authorization || '';
+    const token = header.startsWith('Bearer ') ? header.slice('Bearer '.length).trim() : '';
+    if (!token) {
+      return {
+        status: 401,
+        error: { code: 'UNAUTHENTICATED', message: 'Authentication token is required to access user profile' }
+      };
+    }
+
+    try {
+      const verified = await fetch(`${this.authnUrl}/auth/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token })
+      });
+      if (verified.status !== 200) {
+        return { status: 401, error: { code: 'INVALID_TOKEN', message: 'Invalid, expired or revoked token' } };
+      }
+    } catch {
+      return { status: 503, error: { code: 'AUTHN_UNAVAILABLE', message: 'The AuthN service could not be reached' } };
+    }
+
+    if (method === 'GET') {
+      return null;
+    }
+
+    const action = method === 'DELETE' ? 'DELETE' : 'UPDATE';
+    try {
+      const decision = await fetch(`${this.authzUrl}/authz/check-permission`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ action, resource: 'UserProfile', resource_owner_id: profileUserId })
+      });
+      const body = (await decision.json().catch(() => ({}))) as { decision?: string; reason?: string };
+      if (decision.status === 200 && body.decision === 'PERMITTED') {
+        return null;
+      }
+      if (decision.status === 403) {
+        return {
+          status: 403,
+          error: { code: 'FORBIDDEN', message: body.reason || `AuthZ denied ${action} on profile ${profileUserId}` }
+        };
+      }
+      if (decision.status === 401) {
+        return { status: 401, error: { code: 'INVALID_TOKEN', message: 'AuthZ rejected the bearer token' } };
+      }
+      return { status: 503, error: { code: 'AUTHZ_UNAVAILABLE', message: `AuthZ answered ${decision.status}` } };
+    } catch {
+      return { status: 503, error: { code: 'AUTHZ_UNAVAILABLE', message: 'The AuthZ service could not be reached' } };
+    }
+  }
 
   reset(): void {
     this.profiles = new Map<string, UserProfileRecord>([
@@ -141,14 +205,12 @@ export class UserProfileService {
         const profileMatch = path.match(/^\/profiles\/([^/]+)$/);
         if (profileMatch) {
           const userId = decodeURIComponent(profileMatch[1]);
-          const authHeader = req.headers.authorization;
 
-          // Check token presence (simulating auth gateway / downstream check)
-          if (!authHeader && !req.headers['x-bypass-auth']) {
-            return this.sendJson(res, 401, {
-              code: 'UNAUTHENTICATED',
-              message: 'Authentication token is required to access user profile'
-            });
+          if (['GET', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+            const refusal = await this.guard(req, method, userId);
+            if (refusal) {
+              return this.sendJson(res, refusal.status, refusal.error);
+            }
           }
 
           // GET /profiles/:user_id
