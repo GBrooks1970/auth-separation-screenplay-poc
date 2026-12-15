@@ -41,12 +41,19 @@ export class CheckPermission extends Task {
       return;
     }
 
+    // AuthZ takes the caller's identity from the bearer token and its own role records.
+    // The actor states a user ID or role only when the scenario gives one, so AuthZ can
+    // refuse a claim that does not match.
     const payload: Record<string, any> = {
-      user_id: tokens.userId || 'usr_anonymous',
-      role: tokens.role || 'StandardUser',
       action: this.action,
       resource: this.resource
     };
+    if (tokens.userId) {
+      payload.user_id = tokens.userId;
+    }
+    if (tokens.role) {
+      payload.role = tokens.role;
+    }
 
     if (this.resourceOwnerId) {
       payload.resource_owner_id = this.resourceOwnerId;
