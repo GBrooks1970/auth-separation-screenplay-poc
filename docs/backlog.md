@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 13. POC-CAND-03 implemented on 2026-12-15 under the owner-approved [plan v2](implementation-plans/2026-12-15_poc-cand-03-enforce-profile-authorisation.md): every service now verifies bearer tokens with AuthN, AuthZ takes identity from the token, and the User Profile API asks AuthZ before every write. POC-CAND-04 recorded as an unauthorised candidate. The ten roadmap tickets remain closed.
+**Version:** 14. POC-CAND-03 closed on 2026-12-15: [PRs 23 to 26](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/26) merged, the last as `c53e41d`, and on main [CI run 49620742862](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49620742862) reported 36 of 36 on both servers on Node 20 and 22. No item is outstanding. The ten roadmap tickets remain closed.
+
+Version 13 recorded POC-CAND-03 as implemented on 2026-12-15 under the owner-approved [plan v2](implementation-plans/2026-12-15_poc-cand-03-enforce-profile-authorisation.md): every service now verifies bearer tokens with AuthN, AuthZ takes identity from the token, and the User Profile API asks AuthZ before every write. POC-CAND-04 recorded as an unauthorised candidate. The ten roadmap tickets remain closed.
 
 Version 12 closed POC-CAND-01 on 2026-12-15: [PR 20](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/20) merged as `321d68b` and [PR 21](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/21) as `7423335`, and [CI run 49570528926](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49570528926) passed on Node 20 and 22. The ten roadmap tickets remain closed.
 
@@ -186,7 +188,7 @@ tracked here yet. They are outside this item.
 
 ### POC-CAND-03. Enforce authentication and authorisation in every service
 
-**Implemented on 2026-12-15.** Raised from the [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md)
+**Closed on 2026-12-15.** Raised from the [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md)
 of 13 December 2026, findings R-01 and R-03, both HIGH. The project owner approved
 [plan v2](implementation-plans/2026-12-15_poc-cand-03-enforce-profile-authorisation.md) on
 2026-12-15, reopening the project for this item only. The priority is high (20 points for
@@ -200,7 +202,10 @@ tokens and trusted the role in the request; JWKS published a fake modulus; logou
 token and always recorded Alice; refresh tokens used `Math.random()`. The fixes went in as
 three stacked PRs, one per service, each with a tests-first commit that failed against the
 services before the fix. The [implementation log](implementation-logs/2026-12-15_poc-cand-03-enforce-profile-authorisation.md)
-records the controls. Merges and main CI are still to be recorded.
+records the controls. The owner authorised the merges of [PR 23](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/23) to
+[PR 26](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/26); the last merged as `c53e41d`. On main, [CI run 49620742862](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49620742862)
+reported 36 of 36 on both servers on Node 20 and 22, and [Pages run 49620742541](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49620742541)
+deployed the API reference.
 
   - [x] On both servers, Bob's PUT, PATCH and DELETE on Alice's profile return 403 and change
         nothing; Alice, a SecurityAdmin, may still edit Bob's.
@@ -244,9 +249,9 @@ These are recorded for the owner. None is started or authorised, and each needs 
 
 | Priority | Count | Status Distribution |
 |---|---|---|
-| HIGH (20–30) | 1 | POC-CAND-03 implemented, merges pending; 2 closed (POC-P3-02, AUTH-POC-MAINT-01) |
+| HIGH (20–30) | 0 | 3 Closed (POC-P3-02, AUTH-POC-MAINT-01, POC-CAND-03) |
 | MEDIUM (10–19) | 0 | 8 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05) |
 | LOW (0–9) | 0 | 2 Closed (POC-P3-03, POC-CAND-01) |
-| **Total Outstanding** | **1** | POC-CAND-03, until its merges are recorded. The unauthorised candidates POC-CAND-02 and POC-CAND-04 remain excluded. |
-| Resolved | 12 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01, POC-CAND-01 |
+| **Total Outstanding** | **0** | The unauthorised candidates POC-CAND-02 and POC-CAND-04 remain excluded. |
+| Resolved | 13 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01, POC-CAND-01, POC-CAND-03 |
 

@@ -147,3 +147,9 @@ ports 3001 to 3003.
 
 Implemented on the three branches. The PRs, their CI and the merges are still to come, and each
 merge needs the owner's authority.
+
+**Update, 2026-12-15 20:40Z:** the owner authorised the merges. PRs 23 to 26 passed CI on Node
+20 and 22 and merged in stack order between 18:54:37Z and 18:55:00Z; the last merge is
+`c53e41d`. On main, CI run 49620742862 reported 36 of 36 on both servers on Node 20 and 22, and
+Pages run 49620742541 deployed. The [plan's Outcome](../implementation-plans/2026-12-15_poc-cand-03-enforce-profile-authorisation.md#outcome)
+has the merge table.
