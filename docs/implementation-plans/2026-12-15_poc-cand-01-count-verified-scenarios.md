@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-15T14:45Z
-updated: 2026-12-15T14:52Z
+updated: 2026-12-15T14:56Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-01
-status: approved
+status: in-progress
 approved: "2026-12-15"
 approved-by: project owner
 merge-authority: owner, given separately for each PR
-delivered: pending
+delivered: in-progress
 language: en-GB
 ---
 
@@ -219,4 +219,4 @@ It reports success with fixed text.
 
 ## Outcome
 
-Pending.
+- **Implementation, 2026-12-15:** on `fix/poc-cand-01-count-verified-scenarios`, tests `18fb5d3` (against the stub: 7 tests, 4 pass, 3 fail) and fix `aa8c2e0` (7 of 7 pass; `verify` reports 30 of 30 on both servers; both probes exit 1). There are seven unit tests instead of six: a stream without `testRunFinished` is treated as unsuccessful. See the [implementation log](../implementation-logs/2026-12-15_poc-cand-01-count-verified-scenarios.md) and [walkthrough](../walkthroughs/2026-12-15_poc-cand-01-count-verified-scenarios.md). Merges and main CI are still to be recorded.

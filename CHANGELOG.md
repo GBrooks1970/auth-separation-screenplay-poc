@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Count the scenarios `npm run verify` reports as passed (`POC-CAND-01`)**:
+  - Steps 5 and 6 of `scripts/verify.mjs` now read Cucumber's message output and fail unless the finished scenarios equal the count declared in the feature files. They print the counted number instead of a fixed `All 30`.
+  - Added `scripts/lib/scenario-count.mjs` and seven `node:test` cases (`npm run test:unit`), which `verify` runs as step 0.
+  - `scripts/run-polyglot-tests.mjs` passes its arguments on to Cucumber and no longer prints a fixed count.
+
 ### Added
 - **Phase 3: GitHub Actions CI Matrix Workflow (`POC-P3-01`)**:
   - Added `.github/workflows/ci.yml` executing unified verification gate across Node.js 20 and 22 with least-privilege permissions (`contents: read`).

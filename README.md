@@ -78,18 +78,20 @@ npm run verify
 ```
 
 This single command orchestrates the end-to-end verification pipeline (`scripts/verify.mjs`):
+0. **Scenario-count negative controls:** Runs the `node:test` cases in `scripts/tests/scenario-count.test.mjs`, which prove the count in steps 5 and 6 fails when fewer scenarios, or none, finish.
 1. **OpenAPI 3.1 Contract Specifications (`specs/`):** Validates OpenAPI headers and schemas across AuthN, AuthZ, and User Profile specifications.
 2. **AsyncAPI 3.0 Event Specifications (`specs/`):** Validates the asynchronous event bus contract via `@asyncapi/parser`.
 3. **BDD Gherkin Feature Suite (`features/`):** Validates structural integrity and single-feature boundaries across 30 canonical scenarios via `@cucumber/gherkin`.
 4. **Project Governance Alignment:** Validates synchronization between `docs/project-contract.md` and `docs/backlog.md`.
-5. **Node.js Reference SUT Execution:** Spawns in-process Node.js services and runs all 30 BDD scenarios (135 test steps) via Cucumber Screenplay pattern.
-6. **Polyglot Multi-Stack SUT Execution:** Spawns live heterogeneous microservices (Node.js AuthN, Python FastAPI AuthZ, and C# ASP.NET Core User Profile) and re-runs the entire 30 BDD scenarios (135 test steps) verifying 100% contract interchangeability.
+5. **Node.js Reference SUT Execution:** Spawns in-process Node.js services and runs the BDD scenarios via Cucumber Screenplay pattern. The step counts the scenarios Cucumber finished, from its message output, and fails unless they equal the step 3 count (30 today).
+6. **Polyglot Multi-Stack SUT Execution:** Spawns live heterogeneous microservices (Node.js AuthN, Python FastAPI AuthZ, and C# ASP.NET Core User Profile) and re-runs the BDD scenarios verifying contract interchangeability, with the same count check as step 5.
 
 Additional developer quality commands:
 - `npm run build`: Static TypeScript checking (`tsc --noEmit`) and C# .NET 9 service compilation (`dotnet build sut-polyglot/dotnet-userinfo`).
 - `npm run lint:openapi`: Redocly CLI linting across all OpenAPI specs.
 - `npm run test:bdd`: Standalone Screenplay BDD run against Node.js SUT.
 - `npm run test:polyglot`: Standalone Screenplay BDD run against Polyglot SUT.
+- `npm run test:unit`: The scenario-count unit tests on their own.
 
 ## Licence
 
