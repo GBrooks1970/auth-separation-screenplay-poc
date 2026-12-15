@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 11. POC-CAND-01 implemented on 2026-12-15 under the owner-approved [plan v1](implementation-plans/2026-12-15_poc-cand-01-count-verified-scenarios.md): `verify` now counts the scenarios each run finished. The ten roadmap tickets remain closed.
+**Version:** 12. POC-CAND-01 closed on 2026-12-15: [PR 20](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/20) merged as `321d68b` and [PR 21](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/21) as `7423335`, and [CI run 49570528926](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49570528926) passed on Node 20 and 22. The ten roadmap tickets remain closed.
+
+Version 11 recorded POC-CAND-01 as implemented on 2026-12-15 under the owner-approved [plan v1](implementation-plans/2026-12-15_poc-cand-01-count-verified-scenarios.md): `verify` now counts the scenarios each run finished. The ten roadmap tickets remain closed.
 
 Version 10 closed AUTH-POC-MAINT-01 on 2026-12-13.
 
@@ -154,7 +156,7 @@ a clean native dependency tree and passes the discovery and parity checks.
 
 ### POC-CAND-01. Count the scenarios `npm run verify` reports as passed
 
-**Implemented on 2026-12-15.** Raised as a candidate on 2026-12-12 by the portfolio
+**Closed on 2026-12-15.** Raised as a candidate on 2026-12-12 by the portfolio
 verdict-script survey (P-15), [section 2.1](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/portfolio-docs/PORTFOLIO_VERDICT_SCRIPT_NEGATIVE_CONTROLS_SURVEY_2026-12-12.md#21-gates-found-to-pass-on-empty-or-missing-input),
 read at main `ce388ca`. The project owner approved [plan v1](implementation-plans/2026-12-15_poc-cand-01-count-verified-scenarios.md)
 on 2026-12-15, reopening the project for this item only. The priority was low
@@ -166,7 +168,9 @@ matched no feature both passed `verify`. Each run now writes Cucumber's message 
 temporary file. `scripts/lib/scenario-count.mjs` counts the finished scenarios, and `verify` fails
 when the count differs from the step 3 count, when none ran, or when Cucumber reports the run
 as unsuccessful. The [implementation log](implementation-logs/2026-12-15_poc-cand-01-count-verified-scenarios.md)
-records the controls.
+records the controls. The owner authorised the merges of [PR 20](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/20)
+and [PR 21](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/21). On main, [CI run 49570528926](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49570528926) reported 30 of 30 on both
+servers on Node 20 and 22, and [Pages run 49570529180](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49570529180) deployed the API reference.
 
   - [x] Each run's scenario count is read from Cucumber's own output (the message formatter) and
         compared with the step 3 count; a mismatch fails `verify`.
