@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The User Profile contract gains the 403 response on PATCH.
 
 ### Fixed
+- **Keep the profile preferences a request does not send (`POC-CAND-05`)**:
+  - The C# User Profile service no longer resets preferences that a PUT or PATCH leaves out. It read them into a type whose fields default to `en-GB`, `dark` and notifications on, so a theme-only PATCH reset a user's locale and notification choice. The Node service already kept them.
+  - The C# `ProfileUpdated` event lists the top-level fields the request sent, as Node does, instead of a fixed list. The AsyncAPI contract now describes `updated_fields`.
+  - Three new scenarios cover both (36 become 39).
 - **Cross-service scenarios assert real behaviour (`POC-CAND-03`)**:
   - The "unauthorised profile mutation" scenario now sends Bob's PUT to the User Profile API and asserts the 403 and an unchanged profile. Before, it compared the number 403 with itself. The AuthZ-decision and persistence steps were empty; the audit step now checks records by event name and actor.
   - Six new scenarios cover a forged token, the bypass header, logout without a token, Bob's logout record, AuthZ without a token and a false role claim (30 become 36). The JWKS scenario now checks that the key verifies a real token.
