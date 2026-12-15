@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 10. AUTH-POC-MAINT-01 closed on 2026-12-13. The ten roadmap tickets remain closed.
+**Version:** 11. POC-CAND-01 implemented on 2026-12-15 under the owner-approved [plan v1](implementation-plans/2026-12-15_poc-cand-01-count-verified-scenarios.md): `verify` now counts the scenarios each run finished. The ten roadmap tickets remain closed.
+
+Version 10 closed AUTH-POC-MAINT-01 on 2026-12-13.
 
 Version 9 opened the approved tooling repair on 2026-12-13.
 
@@ -8,7 +10,7 @@ Version 8 recorded POC-CAND-02 from P-15 batch 2 on 2026-12-13. Nothing was outs
 
 Version 7 — One unauthorised candidate, POC-CAND-01, added from the portfolio verdict-script survey (P-15) on 2026-12-12.  
 Version 6 — **Phase 3 Operational Hardening & Maintenance Complete** (2026-09-09). Strategy 3 (Specification-First Monorepo with Phased Multi-Stack Parity).  
-**Last Updated:** 2026-12-13  
+**Last Updated:** 2026-12-15  
 **Based on:** Design Specification Draft ([`../project-specs/potential-project-outlines/auth-separation-screenplay-poc.md`](../../project-specs/potential-project-outlines/auth-separation-screenplay-poc.md)) and Initial Code Review (`.review/CODE_REVIEW_Antigravity_v1_20260819T1000Z`)
 
 This backlog tracks the phased delivery of `auth-separation-screenplay-poc`. Ordering is by phase and priority score.
@@ -150,19 +152,35 @@ Review the scoped glob override at each Cucumber upgrade. Remove it in a
 separately verified change once the runner supports both Node versions with
 a clean native dependency tree and passes the discovery and parity checks.
 
+### POC-CAND-01. Count the scenarios `npm run verify` reports as passed
+
+**Implemented on 2026-12-15.** Raised as a candidate on 2026-12-12 by the portfolio
+verdict-script survey (P-15), [section 2.1](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/portfolio-docs/PORTFOLIO_VERDICT_SCRIPT_NEGATIVE_CONTROLS_SURVEY_2026-12-12.md#21-gates-found-to-pass-on-empty-or-missing-input),
+read at main `ce388ca`. The project owner approved [plan v1](implementation-plans/2026-12-15_poc-cand-01-count-verified-scenarios.md)
+on 2026-12-15, reopening the project for this item only. The priority was low
+(7 points for security impact 1, breakage probability 3 and maintenance burden 3).
+
+Steps 5 and 6 of `scripts/verify.mjs` printed `All 30 BDD Scenarios passed 100% green` as
+fixed text. At `364ffb7`, a Cucumber run narrowed to one feature (4 scenarios) and a run that
+matched no feature both passed `verify`. Each run now writes Cucumber's message output to a
+temporary file. `scripts/lib/scenario-count.mjs` counts the finished scenarios, and `verify` fails
+when the count differs from the step 3 count, when none ran, or when Cucumber reports the run
+as unsuccessful. The [implementation log](implementation-logs/2026-12-15_poc-cand-01-count-verified-scenarios.md)
+records the controls.
+
+  - [x] Each run's scenario count is read from Cucumber's own output (the message formatter) and
+        compared with the step 3 count; a mismatch fails `verify`.
+  - [x] The printed line reports the counted number: `30 of 30 declared BDD scenarios passed`.
+  - [x] Recorded negative controls: with one feature, `verify` exits 1 with "Cucumber finished 4
+        scenario(s); the feature files declare 30"; with no feature, it exits 1 with "no scenario
+        ran". Seven `node:test` cases, run by `verify` as step 0, keep this in CI.
+
+The rest of the Antigravity Gemini 4 review's finding R-02, and its other findings, are not
+tracked here yet. They are outside this item.
+
 ## Candidates (not authorised)
 
 These are recorded for the owner. None is started or authorised, and each needs an implementation plan and owner approval first. They do not count as outstanding.
-
-#### POC-CAND-01: Count the scenarios `npm run verify` reports as passed — Score: 7
-**Priority Score:** Security Impact (1) + Breakage Probability (3) + Maintenance Burden (3) = **7 (LOW)**  
-**Status:** Candidate, added 2026-12-12. Not started and not authorised.  
-**Provenance:** Portfolio verdict-script survey (P-15), [section 2.1](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/portfolio-docs/PORTFOLIO_VERDICT_SCRIPT_NEGATIVE_CONTROLS_SURVEY_2026-12-12.md#21-gates-found-to-pass-on-empty-or-missing-input), read at main `ce388ca`.  
-**Problem:** Steps 5 and 6 of `scripts/verify.mjs` run Cucumber against the Node.js and polyglot SUTs and then print `All 30 BDD Scenarios passed 100% green` as fixed text. Cucumber fails the step if a scenario fails, but if a profile or path change made it run fewer scenarios, or none, the gate would still print 30 and pass. Step 3 counts the scenarios in the feature files, but nothing compares that count with what ran.  
-**Success Criteria:**
-- [ ] Each run's scenario count is read from Cucumber's own output (for example a JSON or message formatter) and compared with the step 3 count; a mismatch fails `verify`.
-- [ ] The printed line reports the counted number, not a fixed one.
-- [ ] A recorded negative control shows `verify` failing when fewer scenarios run than the feature files declare.
 
 #### POC-CAND-02: Prove the API reference and specification lint scripts fail on bad input — Score: 5
 **Priority Score:** Security Impact (1) + Breakage Probability (2) + Maintenance Burden (2) = **5 (LOW)**  
@@ -181,7 +199,7 @@ These are recorded for the owner. None is started or authorised, and each needs 
 |---|---|---|
 | HIGH (20–30) | 0 | 2 closed (POC-P3-02, AUTH-POC-MAINT-01) |
 | MEDIUM (10–19) | 0 | 8 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05) |
-| LOW (0–9) | 0 | 1 Closed (POC-P3-03) |
-| **Total Outstanding** | **0** | The two unauthorised candidates remain excluded. |
-| Resolved | 11 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01 |
+| LOW (0–9) | 0 | 2 Closed (POC-P3-03, POC-CAND-01) |
+| **Total Outstanding** | **0** | The unauthorised candidate POC-CAND-02 remains excluded. |
+| Resolved | 12 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01, POC-CAND-01 |
 

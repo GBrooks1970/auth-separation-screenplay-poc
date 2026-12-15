@@ -10,11 +10,11 @@ try {
     stdio: 'ignore'
   });
 
-  execFileSync(process.execPath, ['--import', 'tsx', './node_modules/@cucumber/cucumber/bin/cucumber.js'], {
+  execFileSync(process.execPath, ['--import', 'tsx', './node_modules/@cucumber/cucumber/bin/cucumber.js', ...process.argv.slice(2)], {
     stdio: 'inherit',
     env: process.env
   });
-  console.log('\n[PASS] All 30 BDD Scenarios passed 100% green against live Polyglot SUT.');
+  console.log('\n[PASS] Polyglot BDD execution passed; the Cucumber summary above gives the scenario count.');
 } catch (error) {
   console.error('\n[FAIL] Polyglot BDD execution failed.');
   process.exit(1);

@@ -1,12 +1,19 @@
 #!/usr/bin/env node
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { Parser as AsyncApiParser } from '@asyncapi/parser';
 import { AstBuilder, GherkinClassicTokenMatcher, Parser as GherkinParser } from '@cucumber/gherkin';
 import { IdGenerator } from '@cucumber/messages';
+import { countFinishedScenarios, scenarioCountProblem } from './lib/scenario-count.mjs';
 
 console.log('=== Running auth-separation-screenplay-poc Verification Gate ===');
+
+// 0. Prove the scenario count below can fail (POC-CAND-01 negative controls)
+console.log('0. Running the scenario-count unit tests (node:test)...');
+execFileSync(process.execPath, ['--test', 'scripts/tests/scenario-count.test.mjs'], { stdio: 'inherit' });
+console.log('   [PASS] Scenario-count unit tests passed.');
 
 // 1. Verify OpenAPI Specs
 const requiredSpecs = [
@@ -87,21 +94,44 @@ if (!contract.includes('npm run verify') || !backlog.includes('auth-separation-s
 }
 console.log('   [PASS] Verified docs/project-contract.md and docs/backlog.md');
 
-// 5. Execute Cucumber Screenplay Test Suite against Node.js Reference SUT
-console.log('5. Executing Cucumber Screenplay BDD Test Suite against Node.js Reference SUT...');
-execFileSync(process.execPath, ['--import', 'tsx', './node_modules/@cucumber/cucumber/bin/cucumber.js'], {
-  stdio: 'inherit',
-  env: { ...process.env, SUT_TARGET: 'nodejs' }
-});
-console.log('   [PASS] All 30 BDD Scenarios passed 100% green against Node.js SUT.');
+// Steps 5 and 6 write Cucumber's message stream to a temporary file and compare the number of
+// finished scenarios with the step 3 count, so a run that executes fewer scenarios, or none,
+// fails instead of printing a fixed total (POC-CAND-01).
+const messageDir = mkdtempSync(join(tmpdir(), 'auth-poc-verify-'));
+function checkScenarioRun(label, messageFile) {
+  let stream;
+  try {
+    stream = readFileSync(messageFile, 'utf-8');
+  } catch {
+    throw new Error(`${label}: Cucumber wrote no message output to ${messageFile}.`);
+  }
+  const run = countFinishedScenarios(stream);
+  const problem = scenarioCountProblem({ label, expected: totalScenarios, ...run });
+  if (problem) throw new Error(problem);
+  console.log(`   [PASS] ${run.finished} of ${totalScenarios} declared BDD scenarios passed against ${label}.`);
+}
 
-// 6. Execute Cucumber Screenplay Test Suite against Polyglot SUT
-console.log('6. Executing Cucumber Screenplay BDD Test Suite against Polyglot Multi-Stack SUT (Node + Python + C#)...');
-execFileSync(process.execPath, ['scripts/run-polyglot-tests.mjs'], {
-  stdio: 'inherit',
-  env: process.env
-});
-console.log('   [PASS] All 30 BDD Scenarios passed 100% green against Polyglot SUT.');
+try {
+  // 5. Execute Cucumber Screenplay Test Suite against Node.js Reference SUT
+  console.log('5. Executing Cucumber Screenplay BDD Test Suite against Node.js Reference SUT...');
+  const nodeMessages = join(messageDir, 'nodejs.ndjson');
+  execFileSync(process.execPath, ['--import', 'tsx', './node_modules/@cucumber/cucumber/bin/cucumber.js', '--format', `message:${nodeMessages}`], {
+    stdio: 'inherit',
+    env: { ...process.env, SUT_TARGET: 'nodejs' }
+  });
+  checkScenarioRun('Node.js SUT', nodeMessages);
+
+  // 6. Execute Cucumber Screenplay Test Suite against Polyglot SUT
+  console.log('6. Executing Cucumber Screenplay BDD Test Suite against Polyglot Multi-Stack SUT (Node + Python + C#)...');
+  const polyglotMessages = join(messageDir, 'polyglot.ndjson');
+  execFileSync(process.execPath, ['scripts/run-polyglot-tests.mjs', '--format', `message:${polyglotMessages}`], {
+    stdio: 'inherit',
+    env: process.env
+  });
+  checkScenarioRun('Polyglot SUT', polyglotMessages);
+} finally {
+  rmSync(messageDir, { recursive: true, force: true });
+}
 
 console.log('\n=== VERIFICATION PASSED: All Contract, Specification, Node & Polyglot Screenplay Checks Green ===');
 
