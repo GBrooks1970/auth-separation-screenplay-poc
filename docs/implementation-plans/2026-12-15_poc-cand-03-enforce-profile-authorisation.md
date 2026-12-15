@@ -1,14 +1,18 @@
 ---
-version: 2
+version: 3
 created: 2026-12-15T17:40Z
-updated: 2026-12-15T18:40Z
+updated: 2026-12-15T20:40Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-03
-status: in-progress
+status: implemented
 approved: "2026-12-15"
 approved-by: project owner
 merge-authority: owner, given separately for each PR
+delivered: "2026-12-15"
+delivered-by: Claude Code under owner authority
+pull-request: https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/26
+merge-commit: c53e41d5e7abbf5df07c84cfc439b24f773f1145
 language: en-GB
 ---
 
@@ -51,6 +55,8 @@ R-02's remaining parts and R-04 go into the backlog as unauthorised candidates.
     - D9: drop credentials from Python CORS.
 
     D2's role lookup is no longer needed, because AuthZ now finds the role itself (D6).
+  - **Version 3**, 20:40Z: records the merges and the main CI and Pages runs in the Outcome.
+    The approved design is unchanged.
 
 ## Goal and evidence
 
@@ -323,4 +329,24 @@ Each implementation PR has its own tests-first commit, fix commit and CI, and en
   - 36 scenarios, not 35: Bob's logout scenario was added, because the hard-coded `usr_alice_123` would pass a check on Alice's logout.
   - The User Profile services call AuthZ at `127.0.0.1:3002` by default. On this host, `localhost` costs about 2 seconds per call to Python AuthZ, which listens on IPv4 only.
   - R-04's undeclared `js-yaml` is already in POC-CAND-02, so only R-02's remaining parts became a new candidate (POC-CAND-04).
-- **Still to record:** the PRs, their CI, the merges and main CI.
+- **Still to record (version 2):** the PRs, their CI, the merges and main CI.
+- **Merges, 2026-12-15 (version 3):** the owner authorised them ("Merge all once green").
+  Each PR passed CI on Node 20 and 22 first, and each was merged with `--match-head-commit`,
+  in stack order:
+
+  | PR | Head | Merge commit | Merged (UTC) |
+  |---|---|---|---|
+  | [PR 23](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/23), plan | `014c18d` | `a05dc97` | 18:54:37 |
+  | [PR 24](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/24), AuthN | `3ef441a` | `5a826b9` | 18:54:45 |
+  | [PR 25](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/25), AuthZ | `419104c` | `f5cd2dd` | 18:54:52 |
+  | [PR 26](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/26), User Profile and records | `44ad197` | `c53e41d` | 18:55:00 |
+
+  All four heads are ancestors of `origin/main`.
+- **Main CI:** [run 49620742862](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49620742862) at `c53e41d` passed. On
+  Node 20 and 22, its log reports "36 of 36 declared BDD scenarios passed" against the
+  Node.js server and against the polyglot server, then "VERIFICATION PASSED".
+- **Pages:** [run 49620742541](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49620742541) deployed the API reference.
+  The Pages runs for `5a826b9` and `f5cd2dd` were cancelled by the newer pushes; their CI
+  runs passed.
+- **Remaining:** none for POC-CAND-03. POC-CAND-02 and POC-CAND-04, and the review's other
+  findings, are not authorised.
