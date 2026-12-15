@@ -18,6 +18,22 @@ Feature: User Profile Update and Preference Modification
     And the profile preferences theme should be "light"
     And the profile preferences email notifications should be false
 
+  Scenario: A preference patch keeps the preferences it does not send
+    Given Alice is an authenticated user with user ID "usr_alice_123"
+    And her profile preferences are locale "fr-FR", theme "dark" and email notifications false
+    When she patches only her profile theme to "light"
+    Then the response status code should be 200
+    And the profile preferences theme should be "light"
+    And the stored profile of "usr_alice_123" should have locale "fr-FR" and email notifications false
+
+  Scenario: A profile replacement keeps the preferences it does not send
+    Given Alice is an authenticated user with user ID "usr_alice_123"
+    And her profile preferences are locale "fr-FR", theme "dark" and email notifications false
+    When she replaces her profile with name "Alice Smith", email "alice@example.com" and only theme "light"
+    Then the response status code should be 200
+    And the profile preferences theme should be "light"
+    And the stored profile of "usr_alice_123" should have locale "fr-FR" and email notifications false
+
   Scenario: Validation error on malformed email address
     Given Alice is an authenticated user with user ID "usr_alice_123"
     When she attempts to update her profile with invalid email "not-an-email"

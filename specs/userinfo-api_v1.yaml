@@ -116,7 +116,9 @@ paths:
       tags:
         - profile
       summary: Partially update user profile
-      description: Applies selective field modifications to an existing user profile.
+      description: >-
+        Applies selective field modifications to an existing user profile. Fields and
+        preferences the request leaves out keep their stored values.
       operationId: patchProfile
       security:
         - bearerAuth: []

@@ -314,11 +314,12 @@ components:
           example: usr_alice_123
         updated_fields:
           type: array
+          description: The top-level request fields the update sent, in the order sent.
           items:
             type: string
           example:
             - name
-            - preferences.theme
+            - preferences
         timestamp:
           type: string
           format: date-time

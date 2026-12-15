@@ -65,6 +65,10 @@ export class PatchProfile extends Task {
     });
   }
 
+  static withRawPayload(userId: string, payload: Record<string, unknown>): PatchProfile {
+    return new PatchProfile(`patch profile for "${userId}" with a raw payload`, userId, payload);
+  }
+
   constructor(
     description: string,
     private readonly userId: string,

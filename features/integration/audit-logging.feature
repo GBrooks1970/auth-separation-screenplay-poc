@@ -20,3 +20,9 @@ Feature: Cross-Service Asynchronous Audit Event Logging
     When the User Profile API persists the changes
     Then an asynchronous event "ProfileUpdated" should be published to "userinfo.events"
     And the event payload should record user ID "usr_alice_123" and list updated fields
+
+  Scenario: The profile event lists the fields the update sent
+    Given Alice updates her profile attributes
+    When she patches only her profile name to "Alice Renamed"
+    Then an asynchronous event "ProfileUpdated" should be published to "userinfo.events"
+    And the event's updated fields should be exactly "name"
