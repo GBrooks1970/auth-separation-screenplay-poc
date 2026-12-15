@@ -1,5 +1,13 @@
-// STUB for the must-fail run: counts messages but, like the gate before POC-CAND-01,
-// accepts any count.
+// Count what Cucumber actually ran, from its NDJSON `message` formatter output, so that
+// `npm run verify` reports a measured number rather than fixed text (POC-CAND-01).
+
+/**
+ * Count the scenarios Cucumber finished, from its message stream.
+ * An attempt marked `willBeRetried` is not counted; its final attempt is. A stream without
+ * `testRunFinished` is unsuccessful. A line that is not JSON throws instead of being skipped.
+ * @param {string} ndjsonText
+ * @returns {{ finished: number, success: boolean }}
+ */
 export function countFinishedScenarios(ndjsonText) {
   let finished = 0;
   let success = false;
@@ -17,6 +25,16 @@ export function countFinishedScenarios(ndjsonText) {
   return { finished, success };
 }
 
-export function scenarioCountProblem() {
+/**
+ * Compare a run with the scenarios the feature files declare.
+ * @param {{ label: string, expected: number, finished: number, success: boolean }} run
+ * @returns {string | null} a problem to fail on, or null when the run is complete
+ */
+export function scenarioCountProblem({ label, expected, finished, success }) {
+  if (finished === 0) return `${label}: no scenario ran; the feature files declare ${expected}.`;
+  if (finished !== expected) {
+    return `${label}: Cucumber finished ${finished} scenario(s); the feature files declare ${expected}.`;
+  }
+  if (!success) return `${label}: Cucumber reported the run as unsuccessful.`;
   return null;
 }
