@@ -19,6 +19,13 @@ builder.Services.AddHttpClient();
 var app = builder.Build();
 app.UseCors();
 
+// Keep request bodies readable after model binding, so ProfileUpdated can list the fields sent.
+app.Use(async (context, next) =>
+{
+    context.Request.EnableBuffering();
+    await next();
+});
+
 var httpClientFactory = app.Services.GetRequiredService<IHttpClientFactory>();
 
 ConcurrentDictionary<string, UserProfileRecord> InitialiseProfiles() =>
@@ -217,6 +224,16 @@ app.MapGet("/profiles/{userId}", async (string userId, HttpContext context) =>
     return Results.Ok(profile);
 });
 
+// The top-level fields of the request body, in the order sent, as the Node service reports them.
+async Task<string[]> SentFieldsAsync(HttpRequest request)
+{
+    request.Body.Position = 0;
+    using var document = await JsonDocument.ParseAsync(request.Body);
+    return document.RootElement.ValueKind == JsonValueKind.Object
+        ? document.RootElement.EnumerateObject().Select(property => property.Name).ToArray()
+        : [];
+}
+
 // 3. PUT /profiles/{userId}
 app.MapPut("/profiles/{userId}", async (string userId, [FromBody] UpdateProfileRequest body, HttpContext context) =>
 {
@@ -262,7 +279,7 @@ app.MapPut("/profiles/{userId}", async (string userId, [FromBody] UpdateProfileR
     {
         event_id = $"evt_prof_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
         user_id = userId,
-        updated_fields = new[] { "name", "email", "theme" },
+        updated_fields = await SentFieldsAsync(context.Request),
         timestamp = updated.UpdatedAt
     });
 
@@ -308,7 +325,7 @@ app.MapPatch("/profiles/{userId}", async (string userId, [FromBody] UpdateProfil
         {
             Locale = body.Preferences?.Locale ?? existing.Preferences.Locale,
             Theme = body.Preferences?.Theme ?? body.Theme ?? existing.Preferences.Theme,
-            EmailNotifications = body.Preferences != null ? body.Preferences.EmailNotifications : existing.Preferences.EmailNotifications
+            EmailNotifications = body.Preferences?.EmailNotifications ?? existing.Preferences.EmailNotifications
         },
         CreatedAt = existing.CreatedAt,
         UpdatedAt = DateTime.UtcNow.ToString("o")
@@ -320,7 +337,7 @@ app.MapPatch("/profiles/{userId}", async (string userId, [FromBody] UpdateProfil
     {
         event_id = $"evt_prof_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
         user_id = userId,
-        updated_fields = new[] { "preferences" },
+        updated_fields = await SentFieldsAsync(context.Request),
         timestamp = patched.UpdatedAt
     });
 
