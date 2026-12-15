@@ -1,11 +1,13 @@
 ---
 version: 2
 created: 2026-12-15T17:40Z
-updated: 2026-12-15T18:10Z
+updated: 2026-12-15T18:13Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-03
-status: proposed
+status: approved
+approved: "2026-12-15"
+approved-by: project owner
 merge-authority: owner, given separately for each PR
 language: en-GB
 ---
@@ -298,8 +300,14 @@ Each implementation PR has its own tests-first commit, fix commit and CI, and en
     for CORS and refresh-token randomness.
   - **D9 Python CORS:** set `allow_credentials` off and keep the wildcard origins.
 
-Approval of this version is still needed before any implementation.
+## Owner authorisation
+
+  - **Decision:** the project owner approved this plan, version 2, on 2026-12-15 at 18:12Z, in
+    the working session ("Approve v2").
+  - **Scope approved:** D1 to D9 as recorded above.
+  - **Reopening:** this approval reopens the project for POC-CAND-03 only.
+  - **Not covered:** merge authority. The owner gives it separately for each PR.
 
 ## Outcome
 
-Not started. Awaiting owner approval of version 2.
+Not started.
