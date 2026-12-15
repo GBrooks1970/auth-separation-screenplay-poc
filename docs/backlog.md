@@ -247,7 +247,7 @@ These are recorded for the owner. None is started or authorised, and each needs 
 
 #### POC-CAND-05: Keep the profile preferences a request does not send, on both servers — Score: 12
 **Priority Score:** Security Impact (2) + Breakage Probability (6) + Maintenance Burden (4) = **12 (MEDIUM)**  
-**Status:** Candidate, added 2026-12-15. [Plan v1](implementation-plans/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) proposed; not authorised.  
+**Status:** Candidate, added 2026-12-15. [Plan v1](implementation-plans/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) approved by the project owner on 2026-12-15; implementation authorised.  
 **Provenance:** The [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md) of 13 December 2026, finding R-05 (MEDIUM), its C# PATCH and `updated_fields` parts.  
 **Problem:** The C# User Profile service reads a request's `preferences` into a type whose fields default to `en-GB`, `dark` and notifications on, so a PUT or PATCH that leaves a preference out resets it. At `6947f58`, Alice's `fr-FR` and notifications-off were reset by a PATCH that sent only `theme`; the Node service kept them. C# also publishes a fixed `updated_fields` list. No scenario covers either.  
 **Success Criteria:**

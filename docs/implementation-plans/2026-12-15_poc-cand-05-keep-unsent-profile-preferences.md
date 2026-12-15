@@ -1,11 +1,13 @@
 ---
 version: 1
 created: 2026-12-15T22:21Z
-updated: 2026-12-15T22:21Z
+updated: 2026-12-15T22:40Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-05
-status: proposed
+status: approved
+approved: "2026-12-15"
+approved-by: project owner
 merge-authority: owner, given separately for each PR
 language: en-GB
 ---
@@ -147,21 +149,23 @@ requests to `main`.
   - **Rollback:** revert PR 2's merge commit, then confirm the probe shows `en-GB` again on the
     polyglot server. History is kept.
 
-## Owner decisions (open)
+## Owner decisions (answered on 2026-12-15)
 
-  - **D1 Scope** — recommended: the preference reset on PUT and PATCH, plus `updated_fields`.
-    - Alternatives: PATCH only; or all of R-05, which needs more decisions because it changes
-      what clients receive.
-  - **D2 What `updated_fields` holds** — recommended: the top-level fields sent (`name`,
-    `preferences`), as Node does today, with the AsyncAPI example changed to match.
-    - Alternative: dotted paths such as `preferences.theme`, as the example shows. That changes
-      the Node service too.
-  - **D3 Delivery** — recommended: one implementation PR, as above, then a record PR.
-  - **D4 Merge authority** — the owner decides each merge separately.
+  - **D1 Scope:** the preference reset on PUT and PATCH, plus `updated_fields`.
+  - **D2 What `updated_fields` holds:** the top-level fields sent (`name`, `preferences`), as
+    Node does today, with the AsyncAPI example changed to match.
+  - **D3 Delivery:** one implementation PR, as above, then a record PR.
+  - **D4 Merge authority:** the owner decides each merge separately.
+
+Each is the recommended option.
 
 ## Owner authorisation
 
-Not yet given. Implementation starts only after the owner approves a version of this plan.
+  - **Decision:** the project owner approved this plan, version 1, on 2026-12-15 at 22:40Z, in
+    the working session ("Approve v1").
+  - **Scope approved:** D1 to D4 as recorded above.
+  - **Reopening:** this approval reopens the project for POC-CAND-05 only.
+  - **Not covered:** merge authority. The owner gives it separately for each PR.
 
 ## Outcome
 
