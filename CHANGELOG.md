@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **Enforce authentication and authorisation in every service (`POC-CAND-03`)**:
+  - The User Profile services (Node and C#) verify every bearer token with AuthN and ask AuthZ before each PUT, PATCH and DELETE. Before this change, any non-empty `Authorization` header was accepted, and so was the undocumented `x-bypass-auth` header, which is now removed. A DENIED decision returns 403 and changes nothing.
+  - AuthZ (Node and Python) requires a verified bearer token on every `/authz/*` endpoint. It takes the subject from the token and the role from its own records, and denies a claimed `user_id` or `role` that differs. Both fields become optional in `PermissionCheckRequest`.
+  - AuthN publishes its real signing key in JWKS. Logout requires a valid token and records the token's own user. Refresh tokens use 32 bytes from `randomBytes`.
+  - Python AuthZ no longer allows credentials with wildcard CORS origins.
+  - The User Profile contract gains the 403 response on PATCH.
+
 ### Fixed
+- **Cross-service scenarios assert real behaviour (`POC-CAND-03`)**:
+  - The "unauthorised profile mutation" scenario now sends Bob's PUT to the User Profile API and asserts the 403 and an unchanged profile. Before, it compared the number 403 with itself. The AuthZ-decision and persistence steps were empty; the audit step now checks records by event name and actor.
+  - Six new scenarios cover a forged token, the bypass header, logout without a token, Bob's logout record, AuthZ without a token and a false role claim (30 become 36). The JWKS scenario now checks that the key verifies a real token.
 - **Count the scenarios `npm run verify` reports as passed (`POC-CAND-01`)**:
   - Steps 5 and 6 of `scripts/verify.mjs` now read Cucumber's message output and fail unless the finished scenarios equal the count declared in the feature files. They print the counted number instead of a fixed `All 30`.
   - Added `scripts/lib/scenario-count.mjs` and seven `node:test` cases (`npm run test:unit`), which `verify` runs as step 0.

@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 12. POC-CAND-01 closed on 2026-12-15: [PR 20](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/20) merged as `321d68b` and [PR 21](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/21) as `7423335`, and [CI run 49570528926](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49570528926) passed on Node 20 and 22. The ten roadmap tickets remain closed.
+**Version:** 13. POC-CAND-03 implemented on 2026-12-15 under the owner-approved [plan v2](implementation-plans/2026-12-15_poc-cand-03-enforce-profile-authorisation.md): every service now verifies bearer tokens with AuthN, AuthZ takes identity from the token, and the User Profile API asks AuthZ before every write. POC-CAND-04 recorded as an unauthorised candidate. The ten roadmap tickets remain closed.
+
+Version 12 closed POC-CAND-01 on 2026-12-15: [PR 20](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/20) merged as `321d68b` and [PR 21](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/21) as `7423335`, and [CI run 49570528926](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49570528926) passed on Node 20 and 22. The ten roadmap tickets remain closed.
 
 Version 11 recorded POC-CAND-01 as implemented on 2026-12-15 under the owner-approved [plan v1](implementation-plans/2026-12-15_poc-cand-01-count-verified-scenarios.md): `verify` now counts the scenarios each run finished. The ten roadmap tickets remain closed.
 
@@ -182,6 +184,38 @@ servers on Node 20 and 22, and [Pages run 49570529180](https://github.com/GBrook
 The rest of the Antigravity Gemini 4 review's finding R-02, and its other findings, are not
 tracked here yet. They are outside this item.
 
+### POC-CAND-03. Enforce authentication and authorisation in every service
+
+**Implemented on 2026-12-15.** Raised from the [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md)
+of 13 December 2026, findings R-01 and R-03, both HIGH. The project owner approved
+[plan v2](implementation-plans/2026-12-15_poc-cand-03-enforce-profile-authorisation.md) on
+2026-12-15, reopening the project for this item only. The priority is high (20 points for
+security impact 9, breakage probability 6 and maintenance burden 5).
+
+At `b4068b5`, the cross-service scenario that claimed a 403 never called the User Profile API,
+and both User Profile services accepted any non-empty `Authorization` header or an
+undocumented `x-bypass-auth` header. With his own token, Bob overwrote Alice's profile (200);
+a junk token got 200; the bypass header alone deleted a profile (204). AuthZ ignored bearer
+tokens and trusted the role in the request; JWKS published a fake modulus; logout needed no
+token and always recorded Alice; refresh tokens used `Math.random()`. The fixes went in as
+three stacked PRs, one per service, each with a tests-first commit that failed against the
+services before the fix. The [implementation log](implementation-logs/2026-12-15_poc-cand-03-enforce-profile-authorisation.md)
+records the controls. Merges and main CI are still to be recorded.
+
+  - [x] On both servers, Bob's PUT, PATCH and DELETE on Alice's profile return 403 and change
+        nothing; Alice, a SecurityAdmin, may still edit Bob's.
+  - [x] A missing or forged token gets 401 from logout, every `/authz/*` endpoint and every
+        `/profiles/*` endpoint; the bypass header has no effect.
+  - [x] AuthZ refuses a claimed user ID or role that differs from the token and its records.
+  - [x] The JWKS key verifies a token AuthN issued; logout records the token's own user;
+        refresh tokens carry 32 random bytes; Python AuthZ no longer allows credentials with
+        wildcard origins.
+  - [x] `verify` reports 36 of 36 on both servers (30 before); the cross-service steps call the
+        services and assert what they return.
+
+R-04's `npm audit` part was already clear (0 vulnerabilities on 15 December 2026). Its
+undeclared `js-yaml` is part of POC-CAND-02. R-02's remaining parts are POC-CAND-04.
+
 ## Candidates (not authorised)
 
 These are recorded for the owner. None is started or authorised, and each needs an implementation plan and owner approval first. They do not count as outstanding.
@@ -195,15 +229,24 @@ These are recorded for the owner. None is started or authorised, and each needs 
 - [ ] One bad-input fixture per script, with a test that expects a non-zero exit.
 - [ ] Either the two lint scripts join `verify`, or the duplicate logic in `verify.mjs` is removed and they are called instead.
 
+#### POC-CAND-04: Lint the OpenAPI contracts in `verify` and check the API reference on pull requests — Score: 9
+**Priority Score:** Security Impact (2) + Breakage Probability (4) + Maintenance Burden (3) = **9 (LOW)**  
+**Status:** Candidate, added 2026-12-15. Not started and not authorised.  
+**Provenance:** The [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md) of 13 December 2026, finding R-02 (HIGH). Its scenario-count part was POC-CAND-01; delegating to the lint scripts overlaps POC-CAND-02.  
+**Problem:** Step 1 of `verify` only checks that each OpenAPI file contains the text `openapi: 3.1.0`; it does not lint it, so a contract can break without failing the gate. `check:api-docs` runs only in the Pages workflow, so a pull request can change a contract without the API reference check.  
+**Success Criteria:**
+- [ ] `verify` lints the OpenAPI contracts with the project's existing tooling, with a recorded failing control.
+- [ ] Pull-request CI runs `check:api-docs`.
+
 ---
 
 ## Risk Summary
 
 | Priority | Count | Status Distribution |
 |---|---|---|
-| HIGH (20–30) | 0 | 2 closed (POC-P3-02, AUTH-POC-MAINT-01) |
+| HIGH (20–30) | 1 | POC-CAND-03 implemented, merges pending; 2 closed (POC-P3-02, AUTH-POC-MAINT-01) |
 | MEDIUM (10–19) | 0 | 8 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05) |
 | LOW (0–9) | 0 | 2 Closed (POC-P3-03, POC-CAND-01) |
-| **Total Outstanding** | **0** | The unauthorised candidate POC-CAND-02 remains excluded. |
+| **Total Outstanding** | **1** | POC-CAND-03, until its merges are recorded. The unauthorised candidates POC-CAND-02 and POC-CAND-04 remain excluded. |
 | Resolved | 12 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01, POC-CAND-01 |
 
