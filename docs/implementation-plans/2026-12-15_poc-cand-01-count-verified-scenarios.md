@@ -1,15 +1,18 @@
 ---
-version: 1
+version: 2
 created: 2026-12-15T14:45Z
-updated: 2026-12-15T14:56Z
+updated: 2026-12-15T15:31Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-01
-status: in-progress
+status: implemented
 approved: "2026-12-15"
 approved-by: project owner
 merge-authority: owner, given separately for each PR
-delivered: in-progress
+delivered: "2026-12-15"
+delivered-by: Claude Code under owner authority
+pull-request: https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/21
+merge-commit: 7423335dafbd4a187c8a2aa93eecfe34c33b1c5a
 language: en-GB
 ---
 
@@ -220,3 +223,21 @@ It reports success with fixed text.
 ## Outcome
 
 - **Implementation, 2026-12-15:** on `fix/poc-cand-01-count-verified-scenarios`, tests `18fb5d3` (against the stub: 7 tests, 4 pass, 3 fail) and fix `aa8c2e0` (7 of 7 pass; `verify` reports 30 of 30 on both servers; both probes exit 1). There are seven unit tests instead of six: a stream without `testRunFinished` is treated as unsuccessful. See the [implementation log](../implementation-logs/2026-12-15_poc-cand-01-count-verified-scenarios.md) and [walkthrough](../walkthroughs/2026-12-15_poc-cand-01-count-verified-scenarios.md). Merges and main CI are still to be recorded.
+- **Version 2, 2026-12-15:** records delivery only; the approved design is unchanged.
+- **Merges.** On the owner's authority ("Merge both once green"), each with `--match-head-commit` after CI passed on Node 20 and 22:
+
+  | PR | Content | Head | Merge commit | Merged (UTC) |
+  |---|---|---|---|---|
+  | [#20](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/20) | Plan v1 and index, with approval | `f9c4f32` | `321d68b` | 15:02:18 |
+  | [#21](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/21) | Tests, fix and records | `0fad992` | `7423335` | 15:02:22 |
+
+- **Main CI.** [CI run 49570528926](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49570528926) at `7423335` passed on Node 20 and 22. The job log shows:
+  - `tests 7` and `pass 7` for step 0;
+  - `[PASS] 30 of 30 declared BDD scenarios passed against Node.js SUT.`;
+  - `[PASS] 30 of 30 declared BDD scenarios passed against Polyglot SUT.`;
+  - `VERIFICATION PASSED`.
+- **Pages.** [Pages run 49570529180](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49570529180) built the API reference and deployed it.
+- **Remaining:**
+  - POC-CAND-02 stays an unauthorised candidate;
+  - the rest of review finding R-02, and findings R-01, R-03 and R-04, are still to be added to the backlog;
+  - the project returns to resting.
