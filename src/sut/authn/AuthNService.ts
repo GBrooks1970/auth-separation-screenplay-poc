@@ -1,7 +1,7 @@
 import { createServer, IncomingMessage, ServerResponse, Server } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createSign, createVerify, generateKeyPairSync } from 'node:crypto';
+import { createPublicKey, createSign, createVerify, generateKeyPairSync, randomBytes } from 'node:crypto';
 import { EventBus, globalEventBus } from '../eventbus/EventBus.js';
 import { renderSwaggerUiHtml } from '../swagger/swaggerHtml.js';
 
@@ -13,6 +13,14 @@ const { publicKey, privateKey } = generateKeyPairSync('rsa', {
 });
 
 const KEY_ID = 'auth-key-2026-01';
+
+// The JWKS entry publishes the real signing key's public modulus and exponent.
+const PUBLIC_JWK = createPublicKey(publicKey).export({ format: 'jwk' }) as { kty: string; n: string; e: string };
+
+// Refresh tokens carry 32 bytes from the operating system's secure random generator.
+function newRefreshToken(): string {
+  return `rfr_${randomBytes(32).toString('base64url')}`;
+}
 
 export class AuthNService {
   private server: Server | null = null;
@@ -147,8 +155,8 @@ export class AuthNService {
                 use: 'sig',
                 alg: 'RS256',
                 kid: KEY_ID,
-                n: Buffer.from('mock_rsa_modulus_2048').toString('base64url'),
-                e: 'AQAB'
+                n: PUBLIC_JWK.n,
+                e: PUBLIC_JWK.e
               }
             ]
           });
@@ -185,7 +193,7 @@ export class AuthNService {
           }
 
           const token = this.signJwt({ sub: user.userId, username: user.username });
-          const refreshToken = `rfr_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+          const refreshToken = newRefreshToken();
           this.activeRefreshTokens.set(refreshToken, { userId: user.userId, username: user.username });
 
           this.eventBus.publish('authn.events', 'UserAuthenticated', {
@@ -249,12 +257,12 @@ export class AuthNService {
           this.activeRefreshTokens.delete(rToken);
 
           const newToken = this.signJwt({ sub: session.userId, username: session.username });
-          const newRefreshToken = `rfr_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-          this.activeRefreshTokens.set(newRefreshToken, session);
+          const rotatedRefreshToken = newRefreshToken();
+          this.activeRefreshTokens.set(rotatedRefreshToken, session);
 
           return this.sendJson(res, 200, {
             token: newToken,
-            refresh_token: newRefreshToken,
+            refresh_token: rotatedRefreshToken,
             token_type: 'Bearer',
             expires_in: 3600
           });
@@ -267,16 +275,23 @@ export class AuthNService {
           const token = authHeader ? authHeader.replace(/^Bearer /, '') : body.token;
           const refreshToken = body.refresh_token;
 
-          if (token) {
-            this.revokedTokens.add(token);
+          const result = token ? this.verifyJwt(token) : { valid: false as const };
+          if (!token || !result.valid) {
+            return this.sendJson(res, 401, {
+              code: 'INVALID_TOKEN',
+              message: 'A valid bearer access token is required to log out'
+            });
           }
-          if (refreshToken) {
+
+          const callerId: string = result.payload.sub;
+          this.revokedTokens.add(token);
+          if (refreshToken && this.activeRefreshTokens.get(refreshToken)?.userId === callerId) {
             this.activeRefreshTokens.delete(refreshToken);
           }
 
           this.eventBus.publish('authn.events', 'SessionRevoked', {
             event_id: `evt_authn_${Date.now()}`,
-            user_id: 'usr_alice_123',
+            user_id: callerId,
             reason: 'USER_LOGOUT',
             timestamp: new Date().toISOString()
           });

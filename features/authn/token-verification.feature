@@ -27,3 +27,4 @@ Feature: JWT Token Verification and Key Discovery
     Then the response status code should be 200
     And the JWKS key set should contain at least 1 RSA verification key
     And the key algorithm should be "RS256"
+    And the published key should verify the signature of a token issued to Alice
