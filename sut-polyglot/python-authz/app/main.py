@@ -4,11 +4,14 @@ Implements OpenAPI 3.1 specification at specs/authz-api_v1.yaml.
 """
 
 import json
+import os
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
-from typing import Dict, List
-from fastapi import FastAPI, HTTPException, Response, status
+from typing import Dict, List, Optional, Tuple
+from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from .models import (
     CheckPermissionRequest,
     CheckPermissionResponse,
@@ -29,7 +32,10 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    # Bearer tokens travel in the Authorization header, not cookies, so no
+    # credentialed cross-origin requests are needed. Browsers reject a
+    # wildcard origin combined with credentials.
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -58,6 +64,48 @@ INITIAL_ROLES: Dict[str, Dict[str, List[str]]] = {
 
 user_roles: Dict[str, Dict[str, List[str]]] = dict(INITIAL_ROLES)
 
+AUTHN_URL = os.environ.get("AUTHN_URL", "http://localhost:3001")
+
+
+def authenticate(request: Request) -> Tuple[Optional[str], Optional[JSONResponse]]:
+    """Verifies the caller's bearer token with AuthN.
+
+    Returns the token's subject, or the error response to send.
+    """
+    header = request.headers.get("authorization", "")
+    token = header[len("Bearer "):].strip() if header.startswith("Bearer ") else ""
+    if not token:
+        return None, JSONResponse(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            content={"code": "UNAUTHENTICATED", "message": "A bearer access token is required"},
+        )
+    verify_request = urllib.request.Request(
+        f"{AUTHN_URL}/auth/verify",
+        data=json.dumps({"token": token}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(verify_request, timeout=2.0) as verify_response:
+            verified = json.loads(verify_response.read().decode("utf-8"))
+    except urllib.error.HTTPError:
+        return None, JSONResponse(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            content={"code": "INVALID_TOKEN", "message": "Invalid, expired or revoked token"},
+        )
+    except Exception:
+        return None, JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"code": "AUTHN_UNAVAILABLE", "message": "The AuthN service could not be reached"},
+        )
+    subject = verified.get("user_id")
+    if not subject:
+        return None, JSONResponse(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            content={"code": "INVALID_TOKEN", "message": "Token has no subject"},
+        )
+    return subject, None
+
 
 def emit_event(channel: str, name: str, payload: dict):
     """Dispatches domain event to centralized event broker."""
@@ -83,14 +131,31 @@ def emit_event(channel: str, name: str, payload: dict):
         400: {"description": "Validation failed"}
     }
 )
-def check_permission(request: CheckPermissionRequest, response: Response):
-    permitted, reason = evaluate_policy(
-        user_id=request.user_id,
-        role=request.role,
-        action=request.action,
-        resource=request.resource,
-        resource_owner_id=request.resource_owner_id
-    )
+def check_permission(request: CheckPermissionRequest, response: Response, http_request: Request):
+    caller_id, error = authenticate(http_request)
+    if error:
+        return error
+
+    # The subject is the token's user; the role is AuthZ's own record for that user.
+    mapping = user_roles.get(caller_id)
+    recorded_role = UserRole(mapping["roles"][0]) if mapping and mapping["roles"] else None
+
+    if request.user_id and request.user_id != caller_id:
+        permitted, reason = False, f"Claimed user ID {request.user_id} does not match the token subject {caller_id}"
+    elif recorded_role is None:
+        permitted, reason = False, f"No role is recorded for user {caller_id}"
+    elif request.role and request.role != recorded_role:
+        permitted, reason = False, (
+            f"Claimed role {request.role.value} does not match the recorded role {recorded_role.value}"
+        )
+    else:
+        permitted, reason = evaluate_policy(
+            user_id=caller_id,
+            role=recorded_role,
+            action=request.action,
+            resource=request.resource,
+            resource_owner_id=request.resource_owner_id
+        )
 
     decision = "PERMITTED" if permitted else "DENIED"
     evaluated_at = datetime.now(timezone.utc).isoformat()
@@ -101,8 +166,8 @@ def check_permission(request: CheckPermissionRequest, response: Response):
         name="AccessDecisionLogged",
         payload={
             "event_id": f"evt_authz_{int(datetime.now().timestamp() * 1000)}",
-            "user_id": request.user_id,
-            "role": request.role.value,
+            "user_id": caller_id,
+            "role": (recorded_role or request.role).value if (recorded_role or request.role) else "none",
             "action": request.action.value,
             "resource": request.resource,
             "decision": decision,
@@ -115,7 +180,7 @@ def check_permission(request: CheckPermissionRequest, response: Response):
 
     return CheckPermissionResponse(
         decision=decision,
-        user_id=request.user_id,
+        user_id=caller_id,
         action=request.action,
         resource=request.resource,
         reason=reason,
@@ -128,7 +193,10 @@ def check_permission(request: CheckPermissionRequest, response: Response):
     response_model=UserRolesResponse,
     summary="Query assigned roles for a subject"
 )
-def get_user_roles(user_id: str):
+def get_user_roles(user_id: str, http_request: Request):
+    _, error = authenticate(http_request)
+    if error:
+        return error
     mapping = user_roles.get(user_id)
     if not mapping:
         raise HTTPException(
@@ -147,7 +215,10 @@ def get_user_roles(user_id: str):
     response_model=PermissionsCatalogResponse,
     summary="List available roles and permissions"
 )
-def get_permissions_catalog():
+def get_permissions_catalog(http_request: Request):
+    _, error = authenticate(http_request)
+    if error:
+        return error
     return PermissionsCatalogResponse(
         roles=["SecurityAdmin", "StandardUser", "Auditor", "Guest"],
         actions=["CREATE", "READ", "UPDATE", "DELETE"],

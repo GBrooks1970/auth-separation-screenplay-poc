@@ -33,8 +33,40 @@ export class AuthZService {
 
   constructor(
     private port: number = 3002,
-    private eventBus: EventBus = globalEventBus
+    private eventBus: EventBus = globalEventBus,
+    private authnUrl: string = process.env.AUTHN_URL || 'http://localhost:3001'
   ) {}
+
+  /**
+   * Verifies the caller's bearer token with AuthN.
+   * Returns the token's subject, or the error response to send.
+   */
+  private async authenticate(
+    req: IncomingMessage
+  ): Promise<{ userId: string } | { status: number; error: { code: string; message: string } }> {
+    const header = req.headers.authorization || '';
+    const token = header.startsWith('Bearer ') ? header.slice('Bearer '.length).trim() : '';
+    if (!token) {
+      return { status: 401, error: { code: 'UNAUTHENTICATED', message: 'A bearer access token is required' } };
+    }
+    try {
+      const response = await fetch(`${this.authnUrl}/auth/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token })
+      });
+      if (response.status !== 200) {
+        return { status: 401, error: { code: 'INVALID_TOKEN', message: 'Invalid, expired or revoked token' } };
+      }
+      const verified = (await response.json()) as { user_id?: string };
+      if (!verified.user_id) {
+        return { status: 401, error: { code: 'INVALID_TOKEN', message: 'Token has no subject' } };
+      }
+      return { userId: verified.user_id };
+    } catch {
+      return { status: 503, error: { code: 'AUTHN_UNAVAILABLE', message: 'The AuthN service could not be reached' } };
+    }
+  }
 
   private parseBody(req: IncomingMessage): Promise<any> {
     return new Promise((resolve, reject) => {
@@ -147,28 +179,53 @@ export class AuthZService {
           return res.end(html);
         }
 
+        // Every /authz/* endpoint needs a bearer token that AuthN verifies.
+        let callerId = '';
+        if (path.startsWith('/authz/')) {
+          const caller = await this.authenticate(req);
+          if ('status' in caller) {
+            return this.sendJson(res, caller.status, caller.error);
+          }
+          callerId = caller.userId;
+        }
+
         // 2. Check Permission endpoint
         if (path === '/authz/check-permission' && method === 'POST') {
           const body = await this.parseBody(req);
-          if (!body.user_id || !body.role || !body.action || !body.resource) {
+          if (!body.action || !body.resource) {
             return this.sendJson(res, 400, {
               error: 'Validation failed',
               details: [
                 {
-                  field: !body.user_id ? 'user_id' : !body.role ? 'role' : !body.action ? 'action' : 'resource',
+                  field: !body.action ? 'action' : 'resource',
                   message: 'Required field is missing'
                 }
               ]
             });
           }
 
-          const { permitted, reason } = this.evaluatePolicy(
-            body.user_id,
-            body.role,
-            body.action,
-            body.resource,
-            body.resource_owner_id
-          );
+          // The subject is the token's user; the role is AuthZ's own record for that user.
+          const recordedRole = this.userRoles.get(callerId)?.roles[0];
+          let permitted: boolean;
+          let reason: string;
+          if (body.user_id && body.user_id !== callerId) {
+            permitted = false;
+            reason = `Claimed user ID ${body.user_id} does not match the token subject ${callerId}`;
+          } else if (!recordedRole) {
+            permitted = false;
+            reason = `No role is recorded for user ${callerId}`;
+          } else if (body.role && body.role !== recordedRole) {
+            permitted = false;
+            reason = `Claimed role ${body.role} does not match the recorded role ${recordedRole}`;
+          } else {
+            ({ permitted, reason } = this.evaluatePolicy(
+              callerId,
+              recordedRole,
+              body.action,
+              body.resource,
+              body.resource_owner_id
+            ));
+          }
 
           const decision = permitted ? 'PERMITTED' : 'DENIED';
           const evaluatedAt = new Date().toISOString();
@@ -176,8 +233,8 @@ export class AuthZService {
           // Broadcast audit event
           this.eventBus.publish('authz.events', 'AccessDecisionLogged', {
             event_id: `evt_authz_${Date.now()}`,
-            user_id: body.user_id,
-            role: body.role,
+            user_id: callerId,
+            role: recordedRole ?? body.role ?? 'none',
             action: body.action,
             resource: body.resource,
             decision,
@@ -187,7 +244,7 @@ export class AuthZService {
           const statusCode = permitted ? 200 : 403;
           return this.sendJson(res, statusCode, {
             decision,
-            user_id: body.user_id,
+            user_id: callerId,
             action: body.action,
             resource: body.resource,
             reason,

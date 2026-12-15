@@ -20,8 +20,8 @@ class ActionVerb(str, Enum):
 
 
 class CheckPermissionRequest(BaseModel):
-    user_id: str = Field(..., description="Subject user ID")
-    role: UserRole = Field(..., description="User role under evaluation")
+    user_id: Optional[str] = Field(None, description="Claimed subject user ID; must match the bearer token subject if sent")
+    role: Optional[UserRole] = Field(None, description="Claimed role; must match the role AuthZ records for the subject if sent")
     action: ActionVerb = Field(..., description="Action verb")
     resource: str = Field(..., description="Target resource name")
     resource_owner_id: Optional[str] = Field(None, description="Owner of the target resource for dynamic ABAC checks")

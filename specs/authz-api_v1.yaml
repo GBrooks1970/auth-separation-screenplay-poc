@@ -20,7 +20,7 @@ paths:
       tags:
         - policy-evaluation
       summary: Evaluate access control decision
-      description: Evaluates whether a specified user or role is permitted to perform a target action on a protected resource.
+      description: Evaluates whether the bearer token's subject, in the role AuthZ records for that subject, is permitted to perform a target action on a protected resource. A claimed user_id or role that differs is denied.
       operationId: checkPermission
       security:
         - bearerAuth: []
@@ -128,18 +128,16 @@ components:
     PermissionCheckRequest:
       type: object
       required:
-        - user_id
-        - role
         - action
         - resource
       properties:
         user_id:
           type: string
-          description: Subject user ID requesting access
+          description: Optional claimed subject user ID. AuthZ takes the subject from the bearer token; a different value is denied.
           example: usr_alice_123
         role:
           type: string
-          description: Declared role of the subject
+          description: Optional claimed role. AuthZ uses the role it records for the token's subject; a different value is denied.
           enum:
             - SecurityAdmin
             - StandardUser
