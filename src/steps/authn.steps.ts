@@ -1,5 +1,6 @@
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
+import { createPublicKey, createVerify } from 'node:crypto';
 import { stageManager } from '../support/stage.js';
 import { AuthenticateWith } from '../screenplay/tasks/AuthenticateWith.js';
 import { VerifyToken } from '../screenplay/tasks/VerifyToken.js';
@@ -7,6 +8,7 @@ import { TerminateSession, RefreshToken } from '../screenplay/tasks/TerminateSes
 import { DiscoverKeys } from '../screenplay/tasks/ManageProfile.js';
 import { TheLastResponse } from '../screenplay/questions/TheLastResponse.js';
 import { HoldTokens } from '../screenplay/abilities/HoldTokens.js';
+import { TheEmittedEvents } from '../screenplay/questions/TheEmittedEvents.js';
 
 Given('{word} provides username {string} and password {string}', function (actorName: string, username: string, password: string) {
   const actor = stageManager.actorNamed(actorName);
@@ -98,14 +100,44 @@ Then('the key algorithm should be {string}', async function (expectedAlg: string
   assert.equal(body.keys[0].alg, expectedAlg);
 });
 
+Then('the published key should verify the signature of a token issued to Alice', async function () {
+  const actor = stageManager.theActorInTheSpotlight();
+  const body = await actor.answer(TheLastResponse.body());
+  const token = stageManager.sut.authn.createActiveJwt('usr_alice_123', 'alice@example.com');
+  const [header, payload, signature] = token.split('.');
+  const key = body.keys.find((candidate: { kid?: string }) => candidate.kid === JSON.parse(Buffer.from(header, 'base64url').toString('utf8')).kid);
+  assert.ok(key, 'Expected a JWKS key whose kid matches the token header');
+  let publicKey;
+  try {
+    publicKey = createPublicKey({ key, format: 'jwk' });
+  } catch (error) {
+    assert.fail(`The published JWKS key is not a usable RSA public key: ${(error as Error).message}`);
+  }
+  const verifier = createVerify('RSA-SHA256');
+  verifier.update(`${header}.${payload}`);
+  assert.ok(verifier.verify(publicKey, Buffer.from(signature, 'base64url')), 'The published JWKS key does not verify the token signature');
+});
+
 Given('{word} is an authenticated user with an active session', async function (actorName: string) {
   const actor = stageManager.actorNamed(actorName);
   await actor.attemptsTo(AuthenticateWith.credentials('alice@example.com', 'Password123!'));
 });
 
-When('{word} sends a logout request with her bearer access token', async function (_pronoun: string) {
+When('{word} sends a logout request with her/his bearer access token', async function (_pronoun: string) {
   const actor = stageManager.theActorInTheSpotlight();
   await actor.attemptsTo(TerminateSession.viaLogout());
+});
+
+When('the caller sends a logout request without a bearer token', async function () {
+  const actor = stageManager.theActorInTheSpotlight();
+  await actor.attemptsTo(TerminateSession.viaLogout());
+});
+
+Then('the SessionRevoked event should record user ID {string}', async function (expectedUserId: string) {
+  const actor = stageManager.theActorInTheSpotlight();
+  const event = await actor.answer(TheEmittedEvents.named('SessionRevoked', 'authn.events'));
+  assert.ok(event, 'Expected a SessionRevoked event on authn.events');
+  assert.equal(event.payload.user_id, expectedUserId);
 });
 
 Then('the session should be revoked', async function () {
