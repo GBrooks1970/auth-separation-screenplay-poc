@@ -91,9 +91,15 @@ export class DeleteProfile extends Task {
     return new DeleteProfile(`delete profile for "${userId}"`, userId);
   }
 
+  /** Sends only the given headers, for probing what the service accepts in place of a token. */
+  static forUserWithOnlyHeaders(userId: string, headers: Record<string, string>): DeleteProfile {
+    return new DeleteProfile(`delete profile for "${userId}" with only custom headers`, userId, headers);
+  }
+
   constructor(
     description: string,
-    private readonly userId: string
+    private readonly userId: string,
+    private readonly onlyHeaders?: Record<string, string>
   ) {
     super(description);
   }
@@ -102,8 +108,8 @@ export class DeleteProfile extends Task {
     const api = actor.abilityTo(CallAnApi);
     const tokens = actor.abilityTo(HoldTokens);
 
-    const headers: Record<string, string> = {};
-    if (tokens.token) {
+    const headers: Record<string, string> = { ...(this.onlyHeaders ?? {}) };
+    if (!this.onlyHeaders && tokens.token) {
       headers.Authorization = `Bearer ${tokens.token}`;
     }
 

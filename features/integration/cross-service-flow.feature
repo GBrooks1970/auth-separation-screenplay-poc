@@ -18,4 +18,6 @@ Feature: End-to-End Cross-Service Workflow
     When he receives a valid JWT token for user "usr_bob_456"
     And he attempts to update Alice's profile "usr_alice_123" without permission
     Then the AuthZ evaluation should result in "DENIED"
-    And the User Profile API should reject the request with status 403
+    When he submits profile updates for "usr_alice_123" to the User Profile API with his bearer token
+    Then the User Profile API should reject the request with status 403
+    And the profile of "usr_alice_123" should still have name "Alice Smith"
