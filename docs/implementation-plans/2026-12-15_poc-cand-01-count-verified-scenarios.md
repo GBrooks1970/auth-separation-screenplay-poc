@@ -1,12 +1,14 @@
 ---
 version: 1
 created: 2026-12-15T14:45Z
-updated: 2026-12-15T14:45Z
+updated: 2026-12-15T14:52Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-01
-status: proposed
-approved: in-progress
+status: approved
+approved: "2026-12-15"
+approved-by: project owner
+merge-authority: owner, given separately for each PR
 delivered: pending
 language: en-GB
 ---
@@ -204,8 +206,16 @@ It reports success with fixed text.
 
 ## Owner authorisation
 
-This version (v1) is presented in full and awaits the owner's decision. Implementation does not
-start until approval is recorded here and committed with the index.
+  - **Decision:** the project owner approved this plan, version 1, "as recommended" on
+    2026-12-15 at 14:52Z, in the working session.
+  - **Scope approved:** D1 to D5, each option (a):
+    - D1: POC-CAND-01 only;
+    - D2: Cucumber's message output;
+    - D3: `node:test` unit tests run by `verify` as step 0, plus recorded probes;
+    - D4: a neutral polyglot runner line;
+    - D5: three PRs.
+  - **Reopening:** this approval reopens the project for POC-CAND-01 only.
+  - **Not covered:** merge authority. The owner gives it separately for each of the three PRs.
 
 ## Outcome
 
