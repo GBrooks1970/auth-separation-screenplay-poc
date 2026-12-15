@@ -33,7 +33,8 @@ Then('the event payload should contain user ID {string} and username {string}', 
 
 Given('{word} evaluates an access decision for user {string} with role {string}', function (actorName: string, userId: string, role: string) {
   const actor = stageManager.actorNamed(actorName);
-  actor.abilityTo(HoldTokens).set({ userId, role: role as any });
+  const token = stageManager.sut.authn.createActiveJwt(userId, `${actorName.toLowerCase()}@example.com`);
+  actor.abilityTo(HoldTokens).set({ userId, role: role as any, token });
 });
 
 When('the AuthZ API processes the request for action {string} on resource {string}', async function (action: string, resource: string) {
