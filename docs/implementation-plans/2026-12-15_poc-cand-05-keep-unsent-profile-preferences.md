@@ -1,11 +1,11 @@
 ---
 version: 1
 created: 2026-12-15T22:21Z
-updated: 2026-12-15T22:40Z
+updated: 2026-12-15T23:05Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-05
-status: approved
+status: in-progress
 approved: "2026-12-15"
 approved-by: project owner
 merge-authority: owner, given separately for each PR
@@ -169,4 +169,13 @@ Each is the recommended option.
 
 ## Outcome
 
-Not started.
+- **Implementation, 2026-12-15:** on `fix/poc-cand-05-keep-preferences`, tests first:
+
+  | Commit | What | `verify` |
+  |---|---|---|
+  | `a40214d` | three scenarios, steps and contract text | Node 39 of 39; polyglot 3 of 39 failed |
+  | `4a75645` | C# `PreferencesUpdate` and `updated_fields` from the request body | 39 of 39 on both servers |
+
+  The probe on the polyglot server now keeps `fr-FR` and notifications off. See the [implementation log](../implementation-logs/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) and [walkthrough](../walkthroughs/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md).
+- **Differences from the plan:** none.
+- **Still to record:** the PRs, their CI, the merges and main CI.

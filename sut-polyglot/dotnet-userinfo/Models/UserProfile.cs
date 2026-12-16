@@ -59,7 +59,21 @@ public class UpdateProfileRequest
     public string? Theme { get; set; }
 
     [JsonPropertyName("preferences")]
-    public UserPreferences? Preferences { get; set; }
+    public PreferencesUpdate? Preferences { get; set; }
+}
+
+// The preferences a request sends. A field the request leaves out stays null, so the
+// handlers keep the stored value instead of a default.
+public class PreferencesUpdate
+{
+    [JsonPropertyName("locale")]
+    public string? Locale { get; set; }
+
+    [JsonPropertyName("theme")]
+    public string? Theme { get; set; }
+
+    [JsonPropertyName("email_notifications")]
+    public bool? EmailNotifications { get; set; }
 }
 
 public class ValidationErrorDetail

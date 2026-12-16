@@ -131,3 +131,52 @@ Then('subsequent retrieval of profile {string} should return status {int}', asyn
   const status = await actor.answer(TheLastResponse.statusCode());
   assert.equal(status, expectedStatus);
 });
+
+Given(
+  'her profile preferences are locale {string}, theme {string} and email notifications false',
+  async function (locale: string, theme: string) {
+    const actor = stageManager.theActorInTheSpotlight();
+    const tokens = actor.abilityTo(HoldTokens);
+    await actor.attemptsTo(
+      PatchProfile.withRawPayload(tokens.userId || 'usr_alice_123', {
+        preferences: { locale, theme, email_notifications: false }
+      })
+    );
+    const response = await actor.answer(TheLastResponse.statusCode());
+    assert.equal(response, 200, 'Setting the starting preferences should succeed');
+  }
+);
+
+When('{word} patches only her profile theme to {string}', async function (_pronoun: string, theme: string) {
+  const actor = stageManager.theActorInTheSpotlight();
+  const tokens = actor.abilityTo(HoldTokens);
+  await actor.attemptsTo(PatchProfile.withRawPayload(tokens.userId || 'usr_alice_123', { preferences: { theme } }));
+});
+
+When('{word} patches only her profile name to {string}', async function (_pronoun: string, name: string) {
+  const actor = stageManager.theActorInTheSpotlight();
+  const tokens = actor.abilityTo(HoldTokens);
+  await actor.attemptsTo(PatchProfile.withRawPayload(tokens.userId || 'usr_alice_123', { name }));
+});
+
+When(
+  '{word} replaces her profile with name {string}, email {string} and only theme {string}',
+  async function (_pronoun: string, name: string, email: string, theme: string) {
+    const actor = stageManager.theActorInTheSpotlight();
+    const tokens = actor.abilityTo(HoldTokens);
+    await actor.attemptsTo(
+      ReplaceProfile.withRawPayload(tokens.userId || 'usr_alice_123', { name, email, preferences: { theme } })
+    );
+  }
+);
+
+Then(
+  'the stored profile of {string} should have locale {string} and email notifications false',
+  async function (userId: string, expectedLocale: string) {
+    const actor = stageManager.theActorInTheSpotlight();
+    await actor.attemptsTo(RetrieveProfile.forUser(userId));
+    assert.equal(await actor.answer(TheLastResponse.statusCode()), 200);
+    assert.equal(await actor.answer(TheProfileDetails.locale()), expectedLocale);
+    assert.equal(await actor.answer(TheProfileDetails.emailNotifications()), false);
+  }
+);

@@ -1,7 +1,7 @@
 ---
 version: 14
 created: 2026-12-10T18:41Z
-updated: 2026-12-15T22:40Z
+updated: 2026-12-15T23:05Z
 project: auth-separation-screenplay-poc
 type: implementation-plan-index
 language: en-GB
@@ -14,7 +14,7 @@ seeking approval. Keep older versions linked when a design changes.
 
 | Item | Design | Decision | Delivery |
 |---|---|---|---|
-| POC-CAND-05 | [Keep the profile preferences a request does not send v1](2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) | Approved by the project owner on 2026-12-15 | Not started |
+| POC-CAND-05 | [Keep the profile preferences a request does not send v1](2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) | Approved by the project owner on 2026-12-15 | Implemented on `fix/poc-cand-05-keep-preferences` on 2026-12-15; PRs and merges to follow. [Local checks](../implementation-logs/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) |
 | POC-CAND-03 | [Enforce authentication and authorisation in every service v3](2026-12-15_poc-cand-03-enforce-profile-authorisation.md) | Approved by the project owner on 2026-12-15 (v2) | [PRs 23 to 26](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/26) merged and [verified on main](2026-12-15_poc-cand-03-enforce-profile-authorisation.md#outcome) on 2026-12-15. [Local checks](../implementation-logs/2026-12-15_poc-cand-03-enforce-profile-authorisation.md) |
 | POC-CAND-01 | [Count the scenarios verify reports as passed v2](2026-12-15_poc-cand-01-count-verified-scenarios.md) | Approved by the project owner on 2026-12-15 | [PR 21](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/21) implemented and [verified on main](2026-12-15_poc-cand-01-count-verified-scenarios.md#outcome) on 2026-12-15. [Local checks](../implementation-logs/2026-12-15_poc-cand-01-count-verified-scenarios.md) |
 | AUTH-POC-MAINT-01 | [Auth POC development dependencies v1](2026-12-10_auth-poc-maint-01-development-dependencies.md) | Approved by the project owner on 2026-12-13 | [PR 18](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/18) implemented and [verified on main](2026-12-10_auth-poc-maint-01-development-dependencies.md#delivery-on-13-december-2026) on 2026-12-13. [Local checks](../implementation-logs/2026-12-13_auth-poc-maint-01-development-dependencies.md) |

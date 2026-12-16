@@ -167,3 +167,10 @@ Then('the profile of {string} should still have name {string}', async function (
   assert.equal(status, 200, `Expected the profile to read back with status 200, got ${status}`);
   assert.equal(body.name, expectedName);
 });
+
+Then("the event's updated fields should be exactly {string}", async function (expected: string) {
+  const actor = stageManager.theActorInTheSpotlight();
+  const event = await actor.answer(TheEmittedEvents.named('ProfileUpdated', 'userinfo.events'));
+  assert.ok(event, 'Expected ProfileUpdated event');
+  assert.deepEqual(event.payload.updated_fields, expected.split(',').map((field) => field.trim()));
+});
