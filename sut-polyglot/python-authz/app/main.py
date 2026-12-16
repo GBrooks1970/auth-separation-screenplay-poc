@@ -10,8 +10,12 @@ import urllib.request
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple
 from fastapi import FastAPI, HTTPException, Request, Response, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
+from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from .models import (
     CheckPermissionRequest,
     CheckPermissionResponse,
@@ -63,6 +67,59 @@ INITIAL_ROLES: Dict[str, Dict[str, List[str]]] = {
 }
 
 user_roles: Dict[str, Dict[str, List[str]]] = dict(INITIAL_ROLES)
+
+def inline_schema(model) -> dict:
+    """Returns a model's JSON schema with its $defs inlined, for an operation's request body."""
+    schema = model.model_json_schema()
+    definitions = schema.pop("$defs", {})
+
+    def resolve(node):
+        if isinstance(node, dict):
+            ref = node.get("$ref", "")
+            if ref.startswith("#/$defs/"):
+                return resolve(definitions[ref.split("/")[-1]])
+            return {key: resolve(value) for key, value in node.items()}
+        if isinstance(node, list):
+            return [resolve(item) for item in node]
+        return node
+
+    return resolve(schema)
+
+
+ERROR_CODES = {
+    status.HTTP_404_NOT_FOUND: "NOT_FOUND",
+    status.HTTP_405_METHOD_NOT_ALLOWED: "METHOD_NOT_ALLOWED",
+}
+
+
+def validation_failed(errors: List[dict]) -> JSONResponse:
+    """Builds the contract's 400 ValidationError body from Pydantic or FastAPI errors."""
+    details = []
+    for error in errors:
+        # Name the top-level request property; FastAPI prefixes its locations with "body".
+        location = [part for part in error.get("loc", ()) if part != "body"]
+        field = str(location[0]) if location else "body"
+        details.append({"field": field, "message": error.get("msg", "Invalid value")})
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={"error": "Validation failed", "details": details},
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_handler(_request: Request, exc: RequestValidationError) -> JSONResponse:
+    return validation_failed(list(exc.errors()))
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    code = ERROR_CODES.get(exc.status_code, f"HTTP_{exc.status_code}")
+    message = exc.detail if isinstance(exc.detail, str) and exc.detail else "Request failed"
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"code": code, "message": message},
+        headers=getattr(exc, "headers", None),
+    )
 
 AUTHN_URL = os.environ.get("AUTHN_URL", "http://localhost:3001")
 
@@ -129,13 +186,35 @@ def emit_event(channel: str, name: str, payload: dict):
         200: {"description": "Access is permitted"},
         403: {"description": "Access is denied by security policy"},
         400: {"description": "Validation failed"}
-    }
+    },
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {"application/json": {"schema": inline_schema(CheckPermissionRequest)}},
+        }
+    },
 )
-def check_permission(request: CheckPermissionRequest, response: Response, http_request: Request):
-    caller_id, error = authenticate(http_request)
+async def check_permission(http_request: Request, response: Response):
+    # The token is checked before the body, so an anonymous caller gets 401 whatever it sends.
+    caller_id, error = await run_in_threadpool(authenticate, http_request)
     if error:
         return error
 
+    try:
+        body = await http_request.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        return validation_failed([{"loc": (), "msg": "The request body must be a JSON object"}])
+    try:
+        request = CheckPermissionRequest.model_validate(body)
+    except ValidationError as exc:
+        return validation_failed(list(exc.errors()))
+
+    return await run_in_threadpool(evaluate_check, caller_id, request, response)
+
+
+def evaluate_check(caller_id: str, request: CheckPermissionRequest, response: Response):
     # The subject is the token's user; the role is AuthZ's own record for that user.
     mapping = user_roles.get(caller_id)
     recorded_role = UserRole(mapping["roles"][0]) if mapping and mapping["roles"] else None

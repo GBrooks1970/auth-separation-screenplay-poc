@@ -5,6 +5,10 @@ import { EventBus, globalEventBus } from '../eventbus/EventBus.js';
 import { renderSwaggerUiHtml } from '../swagger/swaggerHtml.js';
 import type { UserRole, ActionVerb, ResourceName } from '../types.js';
 
+// The values specs/authz-api_v1.yaml allows in a permission check.
+const CONTRACT_ACTIONS: readonly string[] = ['CREATE', 'READ', 'UPDATE', 'DELETE'];
+const CONTRACT_ROLES: readonly string[] = ['SecurityAdmin', 'StandardUser', 'Auditor', 'Guest'];
+
 export class AuthZService {
   private server: Server | null = null;
   private userRoles = new Map<string, { roles: UserRole[]; permissions: string[] }>([
@@ -202,6 +206,14 @@ export class AuthZService {
                 }
               ]
             });
+          }
+          const invalidField = !CONTRACT_ACTIONS.includes(body.action)
+            ? { field: 'action', message: `Must be one of ${CONTRACT_ACTIONS.join(', ')}` }
+            : body.role !== undefined && !CONTRACT_ROLES.includes(body.role)
+              ? { field: 'role', message: `Must be one of ${CONTRACT_ROLES.join(', ')}` }
+              : undefined;
+          if (invalidField) {
+            return this.sendJson(res, 400, { error: 'Validation failed', details: [invalidField] });
           }
 
           // The subject is the token's user; the role is AuthZ's own record for that user.

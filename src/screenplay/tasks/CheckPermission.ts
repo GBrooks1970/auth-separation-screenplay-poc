@@ -15,8 +15,16 @@ export class CheckPermission extends Task {
     return task;
   }
 
+  /** Sends the payload exactly as given, for requests the contract calls malformed. */
+  static withRawPayload(payload: Record<string, unknown>): CheckPermission {
+    const task = new CheckPermission('check permission with a raw payload', 'READ', 'UserRole');
+    task.rawPayload = payload;
+    return task;
+  }
+
   private isRolesQuery: boolean = false;
   private targetUserId?: string;
+  private rawPayload?: Record<string, unknown>;
 
   constructor(
     description: string,
@@ -38,6 +46,11 @@ export class CheckPermission extends Task {
 
     if (this.isRolesQuery && this.targetUserId) {
       await api.sendRequest('GET', `http://localhost:3002/authz/roles/${encodeURIComponent(this.targetUserId)}`, undefined, headers);
+      return;
+    }
+
+    if (this.rawPayload) {
+      await api.sendRequest('POST', 'http://localhost:3002/authz/check-permission', this.rawPayload, headers);
       return;
     }
 

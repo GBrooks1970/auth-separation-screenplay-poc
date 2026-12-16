@@ -39,6 +39,22 @@ When('{word} requests her assigned roles from the AuthZ API', async function (_p
   await actor.attemptsTo(CheckPermission.queryRoles(tokens.userId || 'usr_alice_123'));
 });
 
+When('{word} requests permission on resource {string} without an action', async function (_pronoun: string, resource: string) {
+  const actor = stageManager.theActorInTheSpotlight();
+  await actor.attemptsTo(CheckPermission.withRawPayload({ resource }));
+});
+
+When('{word} requests the assigned roles of {string} from the AuthZ API', async function (_pronoun: string, userId: string) {
+  const actor = stageManager.theActorInTheSpotlight();
+  await actor.attemptsTo(CheckPermission.queryRoles(userId));
+});
+
+Then('the AuthZ validation error should be {string}', async function (expectedError: string) {
+  const actor = stageManager.theActorInTheSpotlight();
+  const body = await actor.answer(TheLastResponse.body());
+  assert.equal(body?.error, expectedError, `Expected error "${expectedError}" but got ${JSON.stringify(body)}`);
+});
+
 Then('the access decision outcome should be {string}', async function (expectedDecision: string) {
   const actor = stageManager.theActorInTheSpotlight();
   const outcome = await actor.answer(TheAccessDecision.outcome());

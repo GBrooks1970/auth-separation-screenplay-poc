@@ -1,11 +1,11 @@
 ---
 version: 1
 created: 2026-12-16T08:19Z
-updated: 2026-12-16T08:20Z
+updated: 2026-12-16T08:25Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-06
-status: approved
+status: in-progress
 approved: "2026-12-16"
 approved-by: project owner
 merge-authority: owner, given separately for each PR
@@ -181,4 +181,18 @@ Each is the recommended option.
 
 ## Outcome
 
-  - Not started.
+- **Implementation, 2026-12-16:** on `fix/poc-cand-06-authz-error-responses`, tests first:
+
+  | Commit | What | Before the fix |
+  |---|---|---|
+  | `730443f` | five scenarios, steps and `CheckPermission.withRawPayload` | Node 2 of 44 failed; polyglot 5 of 44 failed |
+  | `939562f` | Python handlers and body validation; Node enum checks | after: 44 of 44 on both servers |
+
+  The probe now gives the same status and body shape on both servers for every row. See the [implementation log](../implementation-logs/2026-12-16_poc-cand-06-authz-contract-error-responses.md) and [walkthrough](../walkthroughs/2026-12-16_poc-cand-06-authz-contract-error-responses.md).
+- **Differences from the plan:**
+  - For a body that is not JSON, Node still names the field `action` (it reads the body as
+    empty), while Python names `body`. Both return 400 `ValidationError`. No scenario covers
+    it, and changing Node's shared body parser is outside this item.
+  - Python's `check_permission` now reads the body itself, so its generated `/docs` keeps the
+    request schema through `openapi_extra`, with the model's `$defs` inlined.
+- **Still to record:** the PRs, their CI, the merges and main CI.

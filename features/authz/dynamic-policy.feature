@@ -21,3 +21,9 @@ Feature: Dynamic Attribute and Resource Ownership Policy Evaluation
     Then the AuthZ API should respond with status 200
     And the returned roles list should contain "SecurityAdmin"
     And the permissions list should include "UserRole:UPDATE"
+
+  Scenario: Querying the roles of an unknown user is not found
+    Given Alice is an authenticated user with user ID "usr_alice_123"
+    When she requests the assigned roles of "usr_nobody_000" from the AuthZ API
+    Then the AuthZ API should respond with status 404
+    And the error code should be "NOT_FOUND"

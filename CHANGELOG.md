@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The User Profile contract gains the 403 response on PATCH.
 
 ### Fixed
+- **Give the contract's AuthZ error responses on both servers (`POC-CAND-06`)**:
+  - Python AuthZ returns the contract's 400 `ValidationError` for a malformed permission check, and `ErrorResponse` bodies (`NOT_FOUND` for 404), instead of FastAPI's 422 and `{"detail": …}`. It checks the bearer token before the body, so an anonymous caller gets 401 whatever it sends.
+  - Node AuthZ refuses an `action` or `role` outside the contract's lists with 400. Before, it evaluated them: a SecurityAdmin was permitted the made-up action `PURGE`.
+  - Five new scenarios cover both (39 become 44).
 - **Keep the profile preferences a request does not send (`POC-CAND-05`)**:
   - The C# User Profile service no longer resets preferences that a PUT or PATCH leaves out. It read them into a type whose fields default to `en-GB`, `dark` and notifications on, so a theme-only PATCH reset a user's locale and notification choice. The Node service already kept them.
   - The C# `ProfileUpdated` event lists the top-level fields the request sent, as Node does, instead of a fixed list. The AsyncAPI contract now describes `updated_fields`.

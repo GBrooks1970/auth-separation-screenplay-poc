@@ -39,3 +39,30 @@ Feature: Role-Based Access Control Evaluation
     Then the AuthZ API should respond with status 403
     And the access decision outcome should be "DENIED"
     And the reason should indicate "does not match"
+
+  Scenario: A permission check without an action is refused as invalid
+    Given Alice is an authenticated user with user ID "usr_alice_123"
+    When she requests permission on resource "UserRole" without an action
+    Then the AuthZ API should respond with status 400
+    And the AuthZ validation error should be "Validation failed"
+    And the validation error details should highlight field "action"
+
+  Scenario: A permission check for an action outside the contract is refused
+    Given Alice is an authenticated user with role "SecurityAdmin"
+    When she requests permission to "PURGE" on resource "UserRole"
+    Then the AuthZ API should respond with status 400
+    And the AuthZ validation error should be "Validation failed"
+    And the validation error details should highlight field "action"
+
+  Scenario: A permission check claiming a role outside the contract is refused
+    Given Alice is an authenticated user with role "Wizard"
+    When she requests permission to "READ" on resource "UserRole"
+    Then the AuthZ API should respond with status 400
+    And the AuthZ validation error should be "Validation failed"
+    And the validation error details should highlight field "role"
+
+  Scenario: An invalid permission check without a bearer token is refused as unauthenticated
+    Given an unauthenticated request without a bearer token
+    When Anonymous requests permission on resource "UserProfile" without an action
+    Then the AuthZ API should respond with status 401
+    And the error code should be "UNAUTHENTICATED"
