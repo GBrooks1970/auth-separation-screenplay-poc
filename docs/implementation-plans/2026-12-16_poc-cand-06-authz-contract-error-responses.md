@@ -1,14 +1,18 @@
 ---
-version: 1
+version: 2
 created: 2026-12-16T08:19Z
-updated: 2026-12-16T08:25Z
+updated: 2026-12-16T17:12Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-06
-status: in-progress
+status: implemented
 approved: "2026-12-16"
 approved-by: project owner
 merge-authority: owner, given separately for each PR
+delivered: "2026-12-16"
+delivered-by: Claude Code under owner authority
+pull-request: https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/32
+merge-commit: baaad1f07e08565b2871c37ffd159fd4823fd269
 language: en-GB
 ---
 
@@ -32,6 +36,7 @@ The rest of R-05 stays out of this item (see Out of scope).
 ## Revision history
 
   - **Version 1**, 08:19Z (commit `76b22e9`): first proposal.
+  - **Version 2**, 17:12Z: records the merges and the main CI and Pages runs in the Outcome.
 
 ## Goal and evidence
 
@@ -195,4 +200,23 @@ Each is the recommended option.
     it, and changing Node's shared body parser is outside this item.
   - Python's `check_permission` now reads the body itself, so its generated `/docs` keeps the
     request schema through `openapi_extra`, with the model's `$defs` inlined.
-- **Still to record:** the PRs, their CI, the merges and main CI.
+- **Still to record (version 1):** the PRs, their CI, the merges and main CI.
+- **Merges, 2026-12-16 (version 2):** the owner authorised them ("Merge both"). Each PR
+  passed CI on Node 20 and 22 first, and each was merged with `--match-head-commit`, in
+  order:
+
+  | PR | Head | Merge commit | Merged (UTC) |
+  |---|---|---|---|
+  | [PR 31](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/31), plan | `0409012` | `a978da3` | 13:57:55 |
+  | [PR 32](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/32), tests, fix and records | `f60cee5` | `baaad1f` | 13:58:12 |
+
+  Both heads are ancestors of `origin/main`.
+- **Main CI:** [run 49813683951](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49813683951) at `baaad1f` passed, as did
+  [run 49813627977](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49813627977) at `a978da3`. On Node 20 and 22, the
+  `baaad1f` log reports "44 of 44 declared BDD scenarios passed" against the Node.js server
+  and against the polyglot server, then "VERIFICATION PASSED".
+- **Pages:** [run 49813683704](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49813683704) at `baaad1f` deployed the API
+  reference; [run 49813628022](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49813628022) at `a978da3` also passed.
+- **Remaining:** none for POC-CAND-06. The non-JSON body field name still differs (`action`
+  on Node, `body` on Python), as recorded above. The rest of R-05, POC-CAND-02 and
+  POC-CAND-04, and the review's other findings, are not authorised.
