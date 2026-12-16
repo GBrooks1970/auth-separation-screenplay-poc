@@ -261,7 +261,7 @@ These are recorded for the owner. None is started or authorised, and each needs 
 
 #### POC-CAND-06: Give the contract's AuthZ error responses on both servers — Score: 12
 **Priority Score:** Security Impact (3) + Breakage Probability (5) + Maintenance Burden (4) = **12 (MEDIUM)**  
-**Status:** Candidate, added 2026-12-16. [Plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md) proposed; not authorised.  
+**Status:** Candidate, added 2026-12-16. [Plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md) approved by the project owner on 2026-12-16; implementation authorised.  
 **Provenance:** The [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md) of 13 December 2026, finding R-05 (MEDIUM), its Python vs Node error-schema part.  
 **Problem:** At `b07217c`, Python AuthZ answers every malformed permission check with FastAPI's 422 and `{"detail": …}`, even without a token, and an unknown user's roles with 404 `{"detail": …}`, where `authz-api_v1.yaml` requires 400 `ValidationError`, 401 and 404 `ErrorResponse`. Node AuthZ permits the out-of-contract action `PURGE` for a SecurityAdmin (200) and answers the role `Wizard` with 403. No scenario covers either.  
 **Success Criteria:**

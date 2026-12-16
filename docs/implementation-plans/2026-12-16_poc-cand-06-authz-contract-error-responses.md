@@ -1,11 +1,14 @@
 ---
 version: 1
-created: 2026-12-16T08:30Z
-updated: 2026-12-16T08:30Z
+created: 2026-12-16T08:19Z
+updated: 2026-12-16T08:20Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-06
-status: proposed
+status: approved
+approved: "2026-12-16"
+approved-by: project owner
+merge-authority: owner, given separately for each PR
 language: en-GB
 ---
 
@@ -28,7 +31,7 @@ The rest of R-05 stays out of this item (see Out of scope).
 
 ## Revision history
 
-  - **Version 1**, 08:30Z: first proposal.
+  - **Version 1**, 08:19Z (commit `76b22e9`): first proposal.
 
 ## Goal and evidence
 
@@ -158,19 +161,23 @@ requests to `main`.
   - **Rollback:** revert PR 2's merge commit, then confirm the probe shows 422 on the polyglot
     server again. History is kept.
 
-## Owner decisions (to answer before approval)
+## Owner decisions (answered on 2026-12-16)
 
-  - **D1 Scope.** Recommended: both servers to the contract, as above. Alternative: Python only,
-    leaving Node permitting `PURGE` and answering `Wizard` with 403.
-  - **D2 Order and field names.** Recommended: the token check before body validation on both
-    servers, and `field` set to the top-level property (or `body`). Alternative: validate the
-    body first on both, which would change Node's existing 401 for an anonymous bad request.
-  - **D3 Delivery.** Recommended: one implementation PR, as above, then a record PR.
-  - **D4 Merge authority.** Recommended: the owner decides each merge separately.
+  - **D1 Scope:** both servers to the contract, as above.
+  - **D2 Order and field names:** the token check before body validation on both servers, and
+    `field` set to the top-level property (or `body`).
+  - **D3 Delivery:** one implementation PR, as above, then a record PR.
+  - **D4 Merge authority:** the owner decides each merge separately.
+
+Each is the recommended option.
 
 ## Owner authorisation
 
-  - Not yet given. Implementation starts only after the owner approves this version.
+  - **Decision:** the project owner approved this plan, version 1, on 2026-12-16 at 08:20Z, in
+    the working session ("Approve v1").
+  - **Scope approved:** D1 to D4 as recorded above.
+  - **Reopening:** this approval reopens the project for POC-CAND-06 only.
+  - **Not covered:** merge authority. The owner gives it separately for each PR.
 
 ## Outcome
 
