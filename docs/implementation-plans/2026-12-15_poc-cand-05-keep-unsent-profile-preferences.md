@@ -1,14 +1,18 @@
 ---
-version: 1
+version: 2
 created: 2026-12-15T22:21Z
-updated: 2026-12-15T23:05Z
+updated: 2026-12-16T06:35Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-05
-status: in-progress
+status: implemented
 approved: "2026-12-15"
 approved-by: project owner
 merge-authority: owner, given separately for each PR
+delivered: "2026-12-16"
+delivered-by: Claude Code under owner authority
+pull-request: https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/29
+merge-commit: b72ac4385928ec03e84bc13357eac8534c158510
 language: en-GB
 ---
 
@@ -30,6 +34,8 @@ The rest of R-05 stays out of this item (see Out of scope).
 ## Revision history
 
   - **Version 1**, 22:21Z: first proposal.
+  - **Version 2**, 16 December 2026 06:35Z: records the merges and the main CI and Pages
+    runs in the Outcome.
 
 ## Goal and evidence
 
@@ -178,4 +184,20 @@ Each is the recommended option.
 
   The probe on the polyglot server now keeps `fr-FR` and notifications off. See the [implementation log](../implementation-logs/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) and [walkthrough](../walkthroughs/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md).
 - **Differences from the plan:** none.
-- **Still to record:** the PRs, their CI, the merges and main CI.
+- **Still to record (version 1):** the PRs, their CI, the merges and main CI.
+- **Merges, 2026-12-16 (version 2):** the owner authorised them ("Merge both"). Each PR
+  passed CI on Node 20 and 22 first, and each was merged with `--match-head-commit`, in
+  order:
+
+  | PR | Head | Merge commit | Merged (UTC) |
+  |---|---|---|---|
+  | [PR 28](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/28), plan | `4bdd397` | `0769992` | 06:33:07 |
+  | [PR 29](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/29), tests, fix and records | `6caee7b` | `b72ac43` | 06:33:19 |
+
+  Both heads are ancestors of `origin/main`.
+- **Main CI:** [run 49735870975](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49735870975) at `b72ac43` passed. On Node 20 and
+  22, its log reports "39 of 39 declared BDD scenarios passed" against the Node.js server
+  and against the polyglot server, then "VERIFICATION PASSED".
+- **Pages:** [run 49735870854](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49735870854) at `b72ac43` deployed the API reference.
+- **Remaining:** none for POC-CAND-05. The rest of R-05, POC-CAND-02 and POC-CAND-04, and the
+  review's other findings, are not authorised.
