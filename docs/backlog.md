@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 19. POC-CAND-06 implemented on 2026-12-16 under the owner-approved [plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md): both AuthZ services give the contract's 400, 401 and 404 error responses, and Node refuses actions and roles outside the contract. Merges and main CI are still to be recorded. The ten roadmap tickets remain closed.
+**Version:** 20. POC-CAND-06 closed on 2026-12-16: [PR 31](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/31) merged as `a978da3` and [PR 32](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/32) as `baaad1f`, and on main [CI run 49813683951](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49813683951) reported 44 of 44 on both servers on Node 20 and 22. No item is outstanding. The ten roadmap tickets remain closed.
+
+Version 19 recorded POC-CAND-06 as implemented on 2026-12-16 under the owner-approved [plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md): both AuthZ services give the contract's 400, 401 and 404 error responses, and Node refuses actions and roles outside the contract. Merges and main CI are still to be recorded. The ten roadmap tickets remain closed.
 
 Version 18 recorded POC-CAND-06 as an unauthorised candidate on 2026-12-16, with [plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md) proposed. Nothing is outstanding. The ten roadmap tickets remain closed.
 
@@ -259,7 +261,7 @@ The rest of R-05 is not tracked here yet.
 
 ### POC-CAND-06. Give the contract's AuthZ error responses on both servers
 
-**Implemented on 2026-12-16.** Raised from the [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md)
+**Closed on 2026-12-16.** Raised from the [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md)
 of 13 December 2026, finding R-05 (MEDIUM), its Python vs Node error-schema part. The project
 owner approved [plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md) on 2026-12-16, reopening
 the project for this item only. The priority is medium (12 points for security impact 3,
@@ -271,7 +273,10 @@ Node AuthZ permitted the made-up action `PURGE` for a SecurityAdmin and answered
 `Wizard` with 403. Python now checks the token first and returns the contract's bodies; Node
 refuses out-of-contract values with 400. A tests-first commit failed 2 of 44 scenarios on the
 Node server and 5 of 44 on the polyglot server. The [implementation log](implementation-logs/2026-12-16_poc-cand-06-authz-contract-error-responses.md)
-records the controls. Merges and main CI are still to be recorded.
+records the controls. The owner authorised the merges of [PR 31](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/31) and
+[PR 32](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/32); the second merged as `baaad1f`. On main, [CI run 49813683951](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49813683951)
+reported 44 of 44 on both servers on Node 20 and 22, and [Pages run 49813683704](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49813683704)
+deployed the API reference.
 
   - [x] On both servers, a malformed or out-of-contract permission check gets 400 with a
         `ValidationError` body naming the field, and a request without a token gets 401.
@@ -311,8 +316,8 @@ These are recorded for the owner. None is started or authorised, and each needs 
 | Priority | Count | Status Distribution |
 |---|---|---|
 | HIGH (20–30) | 0 | 3 Closed (POC-P3-02, AUTH-POC-MAINT-01, POC-CAND-03) |
-| MEDIUM (10–19) | 1 | POC-CAND-06 implemented, merges pending; 9 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05, POC-CAND-05) |
+| MEDIUM (10–19) | 0 | 10 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05, POC-CAND-05, POC-CAND-06) |
 | LOW (0–9) | 0 | 2 Closed (POC-P3-03, POC-CAND-01) |
-| **Total Outstanding** | **1** | POC-CAND-06, until its merges are recorded. The unauthorised candidates POC-CAND-02 and POC-CAND-04 remain excluded. |
-| Resolved | 14 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01, POC-CAND-01, POC-CAND-03, POC-CAND-05 |
+| **Total Outstanding** | **0** | The unauthorised candidates POC-CAND-02 and POC-CAND-04 remain excluded. |
+| Resolved | 15 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01, POC-CAND-01, POC-CAND-03, POC-CAND-05, POC-CAND-06 |
 

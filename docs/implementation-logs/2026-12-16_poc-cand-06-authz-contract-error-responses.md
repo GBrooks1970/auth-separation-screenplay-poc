@@ -121,3 +121,9 @@ listening on ports 3001 to 3003.
 
 Implemented on `fix/poc-cand-06-authz-error-responses`. The PRs, their CI and the merges are
 still to come, and each merge needs the owner's authority.
+
+**Update, 2026-12-16 17:12Z:** the owner authorised the merges. PRs 31 and 32 passed CI on
+Node 20 and 22 and merged in order at 13:57:55Z and 13:58:12Z; the second merge is `baaad1f`.
+On main, CI run 49813683951 reported 44 of 44 on both servers on Node 20 and 22, and Pages run
+49813683704 deployed. The [plan's Outcome](../implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md#outcome)
+has the merge table.
