@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 16. POC-CAND-05 implemented on 2026-12-15 under the owner-approved [plan v1](implementation-plans/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md): the C# User Profile service keeps the preferences a request does not send, and lists the fields sent in `ProfileUpdated`. Merges and main CI are still to be recorded. The ten roadmap tickets remain closed.
+**Version:** 17. POC-CAND-05 closed on 2026-12-16: [PR 28](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/28) merged as `0769992` and [PR 29](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/29) as `b72ac43`, and on main [CI run 49735870975](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49735870975) reported 39 of 39 on both servers on Node 20 and 22. No item is outstanding. The ten roadmap tickets remain closed.
+
+Version 16 recorded POC-CAND-05 as implemented on 2026-12-15 under the owner-approved [plan v1](implementation-plans/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md): the C# User Profile service keeps the preferences a request does not send, and lists the fields sent in `ProfileUpdated`. Merges and main CI are still to be recorded. The ten roadmap tickets remain closed.
 
 Version 15 recorded POC-CAND-05 as an unauthorised candidate on 2026-12-15, with [plan v1](implementation-plans/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) proposed. Nothing is outstanding. The ten roadmap tickets remain closed.
 
@@ -227,7 +229,7 @@ undeclared `js-yaml` is part of POC-CAND-02. R-02's remaining parts are POC-CAND
 
 ### POC-CAND-05. Keep the profile preferences a request does not send, on both servers
 
-**Implemented on 2026-12-15.** Raised from the [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md)
+**Closed on 2026-12-16.** Raised from the [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md)
 of 13 December 2026, finding R-05 (MEDIUM), its C# PATCH and `updated_fields` parts. The
 project owner approved [plan v1](implementation-plans/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) on 2026-12-15, reopening
 the project for this item only. The priority is medium (12 points for security impact 2,
@@ -239,7 +241,10 @@ notifications off, a PATCH sending only `theme` reset both on the polyglot serve
 server kept them. C# also published a fixed `updated_fields` list. Requests now use nullable
 fields, and `updated_fields` lists the top-level fields sent. A tests-first commit failed 3 of
 39 scenarios on the polyglot server before the fix. The [implementation log](implementation-logs/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md)
-records the controls. Merges and main CI are still to be recorded.
+records the controls. The owner authorised the merges of [PR 28](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/28) and
+[PR 29](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/29); the second merged as `b72ac43`. On main, [CI run 49735870975](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49735870975)
+reported 39 of 39 on both servers on Node 20 and 22, and [Pages run 49735870854](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49735870854)
+deployed the API reference.
 
   - [x] On both servers, preferences a PUT or PATCH leaves out keep their stored values.
   - [x] On both servers, `ProfileUpdated.updated_fields` lists the fields the request sent.
@@ -277,8 +282,8 @@ These are recorded for the owner. None is started or authorised, and each needs 
 | Priority | Count | Status Distribution |
 |---|---|---|
 | HIGH (20–30) | 0 | 3 Closed (POC-P3-02, AUTH-POC-MAINT-01, POC-CAND-03) |
-| MEDIUM (10–19) | 1 | POC-CAND-05 implemented, merges pending; 8 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05) |
+| MEDIUM (10–19) | 0 | 9 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05, POC-CAND-05) |
 | LOW (0–9) | 0 | 2 Closed (POC-P3-03, POC-CAND-01) |
-| **Total Outstanding** | **1** | POC-CAND-05, until its merges are recorded. The unauthorised candidates POC-CAND-02 and POC-CAND-04 remain excluded. |
-| Resolved | 13 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01, POC-CAND-01, POC-CAND-03 |
+| **Total Outstanding** | **0** | The unauthorised candidates POC-CAND-02 and POC-CAND-04 remain excluded. |
+| Resolved | 14 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01, POC-CAND-01, POC-CAND-03, POC-CAND-05 |
 

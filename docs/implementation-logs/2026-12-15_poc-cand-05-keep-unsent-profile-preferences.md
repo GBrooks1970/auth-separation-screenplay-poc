@@ -96,3 +96,9 @@ ports 3001 to 3003.
 
 Implemented on `fix/poc-cand-05-keep-preferences`. The PRs, their CI and the merges are still to
 come, and each merge needs the owner's authority.
+
+**Update, 2026-12-16 06:35Z:** the owner authorised the merges. PRs 28 and 29 passed CI on
+Node 20 and 22 and merged in order at 06:33:07Z and 06:33:19Z; the second merge is `b72ac43`.
+On main, CI run 49735870975 reported 39 of 39 on both servers on Node 20 and 22, and Pages run
+49735870854 deployed. The [plan's Outcome](../implementation-plans/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md#outcome)
+has the merge table.
