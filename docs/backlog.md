@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 14. POC-CAND-03 closed on 2026-12-15: [PRs 23 to 26](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/26) merged, the last as `c53e41d`, and on main [CI run 49620742862](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49620742862) reported 36 of 36 on both servers on Node 20 and 22. No item is outstanding. The ten roadmap tickets remain closed.
+**Version:** 15. POC-CAND-05 recorded as an unauthorised candidate on 2026-12-15, with [plan v1](implementation-plans/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) proposed. Nothing is outstanding. The ten roadmap tickets remain closed.
+
+Version 14 closed POC-CAND-03 on 2026-12-15: [PRs 23 to 26](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/26) merged, the last as `c53e41d`, and on main [CI run 49620742862](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49620742862) reported 36 of 36 on both servers on Node 20 and 22. No item is outstanding. The ten roadmap tickets remain closed.
 
 Version 13 recorded POC-CAND-03 as implemented on 2026-12-15 under the owner-approved [plan v2](implementation-plans/2026-12-15_poc-cand-03-enforce-profile-authorisation.md): every service now verifies bearer tokens with AuthN, AuthZ takes identity from the token, and the User Profile API asks AuthZ before every write. POC-CAND-04 recorded as an unauthorised candidate. The ten roadmap tickets remain closed.
 
@@ -242,6 +244,16 @@ These are recorded for the owner. None is started or authorised, and each needs 
 **Success Criteria:**
 - [ ] `verify` lints the OpenAPI contracts with the project's existing tooling, with a recorded failing control.
 - [ ] Pull-request CI runs `check:api-docs`.
+
+#### POC-CAND-05: Keep the profile preferences a request does not send, on both servers — Score: 12
+**Priority Score:** Security Impact (2) + Breakage Probability (6) + Maintenance Burden (4) = **12 (MEDIUM)**  
+**Status:** Candidate, added 2026-12-15. [Plan v1](implementation-plans/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) approved by the project owner on 2026-12-15; implementation authorised.  
+**Provenance:** The [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md) of 13 December 2026, finding R-05 (MEDIUM), its C# PATCH and `updated_fields` parts.  
+**Problem:** The C# User Profile service reads a request's `preferences` into a type whose fields default to `en-GB`, `dark` and notifications on, so a PUT or PATCH that leaves a preference out resets it. At `6947f58`, Alice's `fr-FR` and notifications-off were reset by a PATCH that sent only `theme`; the Node service kept them. C# also publishes a fixed `updated_fields` list. No scenario covers either.  
+**Success Criteria:**
+- [ ] On both servers, preferences a PUT or PATCH leaves out keep their stored values.
+- [ ] On both servers, `ProfileUpdated.updated_fields` lists the fields the request sent.
+- [ ] New scenarios fail on the polyglot server before the fix, and `verify` reports 39 of 39 on both servers after it.
 
 ---
 
