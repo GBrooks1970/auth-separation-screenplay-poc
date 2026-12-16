@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 18. POC-CAND-06 recorded as an unauthorised candidate on 2026-12-16, with [plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md) proposed. Nothing is outstanding. The ten roadmap tickets remain closed.
+**Version:** 19. POC-CAND-06 implemented on 2026-12-16 under the owner-approved [plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md): both AuthZ services give the contract's 400, 401 and 404 error responses, and Node refuses actions and roles outside the contract. Merges and main CI are still to be recorded. The ten roadmap tickets remain closed.
+
+Version 18 recorded POC-CAND-06 as an unauthorised candidate on 2026-12-16, with [plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md) proposed. Nothing is outstanding. The ten roadmap tickets remain closed.
 
 Version 17 closed POC-CAND-05 on 2026-12-16: [PR 28](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/28) merged as `0769992` and [PR 29](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/29) as `b72ac43`, and on main [CI run 49735870975](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49735870975) reported 39 of 39 on both servers on Node 20 and 22. No item is outstanding. The ten roadmap tickets remain closed.
 
@@ -255,19 +257,34 @@ deployed the API reference.
 
 The rest of R-05 is not tracked here yet.
 
+### POC-CAND-06. Give the contract's AuthZ error responses on both servers
+
+**Implemented on 2026-12-16.** Raised from the [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md)
+of 13 December 2026, finding R-05 (MEDIUM), its Python vs Node error-schema part. The project
+owner approved [plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md) on 2026-12-16, reopening
+the project for this item only. The priority is medium (12 points for security impact 3,
+breakage probability 5 and maintenance burden 4).
+
+At `b07217c`, Python AuthZ answered every malformed permission check with FastAPI's 422 and
+`{"detail": …}`, even without a token, and an unknown user's roles with 404 `{"detail": …}`.
+Node AuthZ permitted the made-up action `PURGE` for a SecurityAdmin and answered the role
+`Wizard` with 403. Python now checks the token first and returns the contract's bodies; Node
+refuses out-of-contract values with 400. A tests-first commit failed 2 of 44 scenarios on the
+Node server and 5 of 44 on the polyglot server. The [implementation log](implementation-logs/2026-12-16_poc-cand-06-authz-contract-error-responses.md)
+records the controls. Merges and main CI are still to be recorded.
+
+  - [x] On both servers, a malformed or out-of-contract permission check gets 400 with a
+        `ValidationError` body naming the field, and a request without a token gets 401.
+  - [x] On both servers, an unknown user's roles and an unknown `/authz/` path get 404 with an
+        `ErrorResponse` body, code `NOT_FOUND`.
+  - [x] The new scenarios failed on today's services first, and `verify` reports 44 of 44 on
+        both servers after the fix (39 before).
+
+The rest of R-05 is not tracked here yet.
+
 ## Candidates (not authorised)
 
 These are recorded for the owner. None is started or authorised, and each needs an implementation plan and owner approval first. They do not count as outstanding.
-
-#### POC-CAND-06: Give the contract's AuthZ error responses on both servers — Score: 12
-**Priority Score:** Security Impact (3) + Breakage Probability (5) + Maintenance Burden (4) = **12 (MEDIUM)**  
-**Status:** Candidate, added 2026-12-16. [Plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md) approved by the project owner on 2026-12-16; implementation authorised.  
-**Provenance:** The [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md) of 13 December 2026, finding R-05 (MEDIUM), its Python vs Node error-schema part.  
-**Problem:** At `b07217c`, Python AuthZ answers every malformed permission check with FastAPI's 422 and `{"detail": …}`, even without a token, and an unknown user's roles with 404 `{"detail": …}`, where `authz-api_v1.yaml` requires 400 `ValidationError`, 401 and 404 `ErrorResponse`. Node AuthZ permits the out-of-contract action `PURGE` for a SecurityAdmin (200) and answers the role `Wizard` with 403. No scenario covers either.  
-**Success Criteria:**
-- [ ] On both servers, a malformed or out-of-contract permission check gets 400 with a `ValidationError` body naming the field, and a request without a token gets 401.
-- [ ] On both servers, an unknown user's roles and an unknown `/authz/` path get 404 with an `ErrorResponse` body, code `NOT_FOUND`.
-- [ ] New scenarios fail on today's services first (2 on Node, 5 on polyglot), and `verify` reports 44 of 44 on both servers after the fix.
 
 #### POC-CAND-02: Prove the API reference and specification lint scripts fail on bad input — Score: 5
 **Priority Score:** Security Impact (1) + Breakage Probability (2) + Maintenance Burden (2) = **5 (LOW)**  
@@ -294,8 +311,8 @@ These are recorded for the owner. None is started or authorised, and each needs 
 | Priority | Count | Status Distribution |
 |---|---|---|
 | HIGH (20–30) | 0 | 3 Closed (POC-P3-02, AUTH-POC-MAINT-01, POC-CAND-03) |
-| MEDIUM (10–19) | 0 | 9 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05, POC-CAND-05) |
+| MEDIUM (10–19) | 1 | POC-CAND-06 implemented, merges pending; 9 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05, POC-CAND-05) |
 | LOW (0–9) | 0 | 2 Closed (POC-P3-03, POC-CAND-01) |
-| **Total Outstanding** | **0** | The unauthorised candidates POC-CAND-02 and POC-CAND-04 remain excluded. |
+| **Total Outstanding** | **1** | POC-CAND-06, until its merges are recorded. The unauthorised candidates POC-CAND-02 and POC-CAND-04 remain excluded. |
 | Resolved | 14 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01, POC-CAND-01, POC-CAND-03, POC-CAND-05 |
 
