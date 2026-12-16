@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 17. POC-CAND-05 closed on 2026-12-16: [PR 28](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/28) merged as `0769992` and [PR 29](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/29) as `b72ac43`, and on main [CI run 49735870975](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49735870975) reported 39 of 39 on both servers on Node 20 and 22. No item is outstanding. The ten roadmap tickets remain closed.
+**Version:** 18. POC-CAND-06 recorded as an unauthorised candidate on 2026-12-16, with [plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md) proposed. Nothing is outstanding. The ten roadmap tickets remain closed.
+
+Version 17 closed POC-CAND-05 on 2026-12-16: [PR 28](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/28) merged as `0769992` and [PR 29](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/29) as `b72ac43`, and on main [CI run 49735870975](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49735870975) reported 39 of 39 on both servers on Node 20 and 22. No item is outstanding. The ten roadmap tickets remain closed.
 
 Version 16 recorded POC-CAND-05 as implemented on 2026-12-15 under the owner-approved [plan v1](implementation-plans/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md): the C# User Profile service keeps the preferences a request does not send, and lists the fields sent in `ProfileUpdated`. Merges and main CI are still to be recorded. The ten roadmap tickets remain closed.
 
@@ -256,6 +258,16 @@ The rest of R-05 is not tracked here yet.
 ## Candidates (not authorised)
 
 These are recorded for the owner. None is started or authorised, and each needs an implementation plan and owner approval first. They do not count as outstanding.
+
+#### POC-CAND-06: Give the contract's AuthZ error responses on both servers — Score: 12
+**Priority Score:** Security Impact (3) + Breakage Probability (5) + Maintenance Burden (4) = **12 (MEDIUM)**  
+**Status:** Candidate, added 2026-12-16. [Plan v1](implementation-plans/2026-12-16_poc-cand-06-authz-contract-error-responses.md) approved by the project owner on 2026-12-16; implementation authorised.  
+**Provenance:** The [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md) of 13 December 2026, finding R-05 (MEDIUM), its Python vs Node error-schema part.  
+**Problem:** At `b07217c`, Python AuthZ answers every malformed permission check with FastAPI's 422 and `{"detail": …}`, even without a token, and an unknown user's roles with 404 `{"detail": …}`, where `authz-api_v1.yaml` requires 400 `ValidationError`, 401 and 404 `ErrorResponse`. Node AuthZ permits the out-of-contract action `PURGE` for a SecurityAdmin (200) and answers the role `Wizard` with 403. No scenario covers either.  
+**Success Criteria:**
+- [ ] On both servers, a malformed or out-of-contract permission check gets 400 with a `ValidationError` body naming the field, and a request without a token gets 401.
+- [ ] On both servers, an unknown user's roles and an unknown `/authz/` path get 404 with an `ErrorResponse` body, code `NOT_FOUND`.
+- [ ] New scenarios fail on today's services first (2 on Node, 5 on polyglot), and `verify` reports 44 of 44 on both servers after the fix.
 
 #### POC-CAND-02: Prove the API reference and specification lint scripts fail on bad input — Score: 5
 **Priority Score:** Security Impact (1) + Breakage Probability (2) + Maintenance Burden (2) = **5 (LOW)**  
