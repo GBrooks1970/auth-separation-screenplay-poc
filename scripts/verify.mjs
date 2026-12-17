@@ -10,10 +10,10 @@ import { countFinishedScenarios, scenarioCountProblem } from './lib/scenario-cou
 
 console.log('=== Running auth-separation-screenplay-poc Verification Gate ===');
 
-// 0. Prove the scenario count below can fail (POC-CAND-01 negative controls)
-console.log('0. Running the scenario-count unit tests (node:test)...');
-execFileSync(process.execPath, ['--test', 'scripts/tests/scenario-count.test.mjs'], { stdio: 'inherit' });
-console.log('   [PASS] Scenario-count unit tests passed.');
+// 0. Prove the scenario count below can fail (POC-CAND-01) and that each scenario starts with fresh actors (POC-CAND-07)
+console.log('0. Running the scenario-count and stage-reset unit tests (node:test)...');
+execFileSync(process.execPath, ['--import', 'tsx', '--test', 'scripts/tests/scenario-count.test.mjs', 'scripts/tests/stage-reset.test.mjs'], { stdio: 'inherit' });
+console.log('   [PASS] Scenario-count and stage-reset unit tests passed.');
 
 // 1. Verify OpenAPI Specs
 const requiredSpecs = [
