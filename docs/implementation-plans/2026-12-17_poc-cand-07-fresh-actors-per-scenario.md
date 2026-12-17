@@ -1,11 +1,14 @@
 ---
 version: 1
 created: 2026-12-17T08:24Z
-updated: 2026-12-17T08:24Z
+updated: 2026-12-17T22:42Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-07
-status: proposed
+status: approved
+approved: "2026-12-17"
+approved-by: project owner
+merge-authority: owner, given separately for each PR
 language: en-GB
 ---
 
@@ -29,7 +32,7 @@ The rest of R-07 stays out of this item (see Out of scope).
 
 ## Revision history
 
-  - **Version 1**, 08:24Z: first proposal.
+  - **Version 1**, 08:24Z (commit `60479bf`): first proposal.
 
 ## Goal and evidence
 
@@ -131,7 +134,7 @@ requests to `main`.
     them.
   - **Rollback:** revert PR 2's merge commit. History is kept.
 
-## Owner decisions (to answer)
+## Owner decisions (answered on 2026-12-17)
 
   - **D1 Scope:** fresh actors per scenario only, as above (recommended); or also the wider
     R-07 refactor (service addresses, contract types, black-box steps), which would need its
@@ -144,6 +147,12 @@ requests to `main`.
   - **D4 Delivery:** one implementation PR, then a record PR, as above (recommended).
   - **D5 Merge authority:** the owner decides each merge separately (recommended).
 
+The owner chose the recommended option for each.
+
 ## Owner authorisation
 
-Not yet given. Implementation starts only after the owner approves this version.
+  - **Decision:** the project owner approved this plan, version 1, on 2026-12-17 at 22:42Z, in
+    the working session ("Approve v1").
+  - **Scope approved:** D1 to D5, each the recommended option.
+  - **Reopening:** this approval reopens the project for POC-CAND-07 only.
+  - **Not covered:** merge authority. The owner gives it separately for each PR.
