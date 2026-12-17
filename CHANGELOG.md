@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The User Profile contract gains the 403 response on PATCH.
 
 ### Fixed
+- **Start every scenario with fresh actors (`POC-CAND-07`)**:
+  - `TestStageManager.reset()` dismisses every actor before setting the default identities again. Before, it merged them into the old state, so in 43 of 44 scenarios an actor started with the previous scenario's access token, refresh token, last API response and pending credentials, and every scenario started with the spotlight on Charlie.
+  - Four `node:test` unit tests of `reset()` run in step 0 of `verify` and in `npm run test:unit` (7 tests become 11). The 44 scenarios are unchanged.
 - **Give the contract's AuthZ error responses on both servers (`POC-CAND-06`)**:
   - Python AuthZ returns the contract's 400 `ValidationError` for a malformed permission check, and `ErrorResponse` bodies (`NOT_FOUND` for 404), instead of FastAPI's 422 and `{"detail": …}`. It checks the bearer token before the body, so an anonymous caller gets 401 whatever it sends.
   - Node AuthZ refuses an `action` or `role` outside the contract's lists with 400. Before, it evaluated them: a SecurityAdmin was permitted the made-up action `PURGE`.

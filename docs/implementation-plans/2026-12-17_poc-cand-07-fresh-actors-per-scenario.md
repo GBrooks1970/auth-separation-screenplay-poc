@@ -1,11 +1,11 @@
 ---
 version: 1
 created: 2026-12-17T08:24Z
-updated: 2026-12-17T22:42Z
+updated: 2026-12-17T22:47Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-07
-status: approved
+status: in-progress
 approved: "2026-12-17"
 approved-by: project owner
 merge-authority: owner, given separately for each PR
@@ -156,3 +156,18 @@ The owner chose the recommended option for each.
   - **Scope approved:** D1 to D5, each the recommended option.
   - **Reopening:** this approval reopens the project for POC-CAND-07 only.
   - **Not covered:** merge authority. The owner gives it separately for each PR.
+
+## Outcome
+
+- **Implementation, 2026-12-17:** on `fix/poc-cand-07-fresh-actors`, tests first:
+
+  | Commit | What |
+  |---|---|
+  | `a0b9157` | the four unit tests and their wiring; `test:unit` 11 tests, 4 failed |
+  | `48eb3c9` | `reset()` dismisses every actor and puts the spotlight on Alice |
+
+  After the fix, `test:unit` passes 11 of 11, `verify` reports 44 of 44 on both servers, and
+  the leftover-state probe reports 0 in every row. See the [implementation log](../implementation-logs/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md)
+  and [walkthrough](../walkthroughs/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md).
+- **Differences from the plan:** none.
+- **Still to record:** the PRs, their CI, the merges and main CI.

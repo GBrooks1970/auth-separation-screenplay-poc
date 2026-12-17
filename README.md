@@ -98,7 +98,7 @@ Additional developer quality commands:
 - `npm run lint:openapi`: Redocly CLI linting across all OpenAPI specs.
 - `npm run test:bdd`: Standalone Screenplay BDD run against Node.js SUT.
 - `npm run test:polyglot`: Standalone Screenplay BDD run against Polyglot SUT.
-- `npm run test:unit`: The scenario-count unit tests on their own.
+- `npm run test:unit`: The scenario-count and stage-reset unit tests on their own.
 
 ## Licence
 
