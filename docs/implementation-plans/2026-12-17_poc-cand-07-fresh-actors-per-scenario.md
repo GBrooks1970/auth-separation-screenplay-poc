@@ -1,14 +1,18 @@
 ---
-version: 1
+version: 2
 created: 2026-12-17T08:24Z
-updated: 2026-12-17T22:47Z
+updated: 2026-12-18T08:21Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: POC-CAND-07
-status: in-progress
+status: implemented
 approved: "2026-12-17"
 approved-by: project owner
 merge-authority: owner, given separately for each PR
+delivered: "2026-12-18"
+delivered-by: Claude Code under owner authority
+pull-request: https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/35
+merge-commit: 4ecea62cd725e488c2031fd7cba708d3968930c0
 language: en-GB
 ---
 
@@ -33,6 +37,8 @@ The rest of R-07 stays out of this item (see Out of scope).
 ## Revision history
 
   - **Version 1**, 08:24Z (commit `60479bf`): first proposal.
+  - **Version 2**, 2026-12-18 08:21Z: records the merges and the main CI and Pages runs in the
+    Outcome.
 
 ## Goal and evidence
 
@@ -170,4 +176,23 @@ The owner chose the recommended option for each.
   the leftover-state probe reports 0 in every row. See the [implementation log](../implementation-logs/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md)
   and [walkthrough](../walkthroughs/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md).
 - **Differences from the plan:** none.
-- **Still to record:** the PRs, their CI, the merges and main CI.
+- **Still to record (version 1):** the PRs, their CI, the merges and main CI.
+- **Merges, 2026-12-18 (version 2):** the owner authorised them ("Merge both"). Each PR
+  passed CI on Node 20 and 22 first, and each was merged with `--match-head-commit`, in
+  order:
+
+  | PR | Head | Merge commit | Merged (UTC) |
+  |---|---|---|---|
+  | [PR 34](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/34), plan and approval | `037f829` | `5f210f8` | 06:34:32 |
+  | [PR 35](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/35), tests, fix and records | `e7a5eb9` | `4ecea62` | 06:34:39 |
+
+  Both heads are ancestors of `origin/main`.
+- **Main CI:** [run 50241102495](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/50241102495) at `4ecea62` passed, as did
+  [run 50241083493](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/50241083493) at `5f210f8`. On Node 20 and 22, the
+  `4ecea62` log reports 11 unit tests passed and 0 failed, "44 of 44 declared BDD scenarios
+  passed" against the Node.js server and against the polyglot server, then "VERIFICATION
+  PASSED".
+- **Pages:** [run 50241102348](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/50241102348) at `4ecea62` built and deployed
+  the API reference; [run 50241083448](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/50241083448) at `5f210f8` also passed.
+- **Remaining:** none for POC-CAND-07. The rest of R-07, POC-CAND-02 and POC-CAND-04, and
+  the review's other findings, are not authorised.
