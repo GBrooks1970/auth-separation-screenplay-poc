@@ -100,3 +100,9 @@ process was left listening on ports 3001 to 3003.
 
 Implemented on `fix/poc-cand-07-fresh-actors`. The PRs, their CI and the merges are still to
 come, and each merge needs the owner's authority.
+
+**Update, 2026-12-18 08:21Z:** the owner authorised the merges. PRs 34 and 35 passed CI on
+Node 20 and 22 and merged in order at 06:34:32Z and 06:34:39Z; the second merge is `4ecea62`.
+On main, CI run 50241102495 reported 11 of 11 unit tests and 44 of 44 on both servers on Node
+20 and 22, and Pages run 50241102348 deployed. The [plan's Outcome](../implementation-plans/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md#outcome)
+has the merge table.
