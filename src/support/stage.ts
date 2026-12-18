@@ -55,6 +55,8 @@ export class TestStageManager {
   }
 
   async reset(): Promise<void> {
+    // Dismiss every actor, so no token, response or credentials carry over between scenarios (POC-CAND-07)
+    this.stage.engage(new AuthTestCast());
     globalEventBus.clear();
     await this.sut.reset();
 
@@ -67,6 +69,9 @@ export class TestStageManager {
 
     const charlie = this.actorNamed('Charlie');
     charlie.abilityTo(HoldTokens).set({ userId: 'usr_charlie_789', username: 'charlie@example.com', role: 'Guest' });
+
+    // Each scenario starts with the spotlight on Alice, not on the last actor set up above
+    this.currentActorName = 'Alice';
   }
 }
 

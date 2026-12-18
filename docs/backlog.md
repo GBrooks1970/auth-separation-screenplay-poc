@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 21. POC-CAND-07 recorded as an unauthorised candidate on 2026-12-17, with [plan v1](implementation-plans/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md) proposed. Nothing is outstanding. The ten roadmap tickets remain closed.
+**Version:** 22. POC-CAND-07 implemented on 2026-12-17 under the owner-approved [plan v1](implementation-plans/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md): `TestStageManager.reset()` dismisses every actor, so no scenario starts with another's tokens, response or credentials. Merges and main CI are still to be recorded. The ten roadmap tickets remain closed.
+
+Version 21 recorded POC-CAND-07 as an unauthorised candidate on 2026-12-17, with [plan v1](implementation-plans/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md) proposed. Nothing is outstanding. The ten roadmap tickets remain closed.
 
 Version 20 closed POC-CAND-06 on 2026-12-16: [PR 31](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/31) merged as `a978da3` and [PR 32](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/32) as `baaad1f`, and on main [CI run 49813683951](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/49813683951) reported 44 of 44 on both servers on Node 20 and 22. No item is outstanding. The ten roadmap tickets remain closed.
 
@@ -289,19 +291,33 @@ deployed the API reference.
 
 The rest of R-05 is not tracked here yet.
 
+### POC-CAND-07. Start every scenario with fresh actors
+
+**Implemented on 2026-12-17.** Raised from the [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md)
+of 13 December 2026, finding R-07 (MEDIUM), its token and response leakage part. The project
+owner approved [plan v1](implementation-plans/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md) on 2026-12-17, reopening
+the project for this item only. The priority is medium (10 points for security impact 1,
+breakage probability 4 and maintenance burden 5).
+
+At `a0b79cb`, `TestStageManager.reset()` merged the default identities into the actors' old
+state. In 43 of 44 scenarios an actor started with the previous scenario's access token,
+refresh token, last API response and `pendingCredentials`, and in all 44 the spotlight started
+on Charlie. No scenario depended on it. `reset()` now dismisses every actor with
+`Stage.engage` and puts the spotlight on Alice. Four unit tests of `reset()` failed on the old
+code first. The [implementation log](implementation-logs/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md)
+records the controls. Merges and main CI are still to be recorded.
+
+  - [x] After `reset()`, no actor holds a token, refresh token, last response or
+        `pendingCredentials`, the spotlight is on Alice, and the default identities remain.
+  - [x] Four unit tests of `reset()` failed on the old code first, then passed, and run in
+        step 0 of `verify`.
+  - [x] `verify` still reports 44 of 44 on both servers.
+
+The rest of R-07 is not tracked here yet.
+
 ## Candidates (not authorised)
 
 These are recorded for the owner. None is started or authorised, and each needs an implementation plan and owner approval first. They do not count as outstanding.
-
-#### POC-CAND-07: Start every scenario with fresh actors — Score: 10
-**Priority Score:** Security Impact (1) + Breakage Probability (4) + Maintenance Burden (5) = **10 (MEDIUM)**  
-**Status:** Candidate, added 2026-12-17. [Plan v1](implementation-plans/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md) proposed; not authorised.  
-**Provenance:** The [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md) of 13 December 2026, finding R-07 (MEDIUM), its token and response leakage part.  
-**Problem:** At `a0b79cb`, `TestStageManager.reset()` merges the default identities into the actors' existing state. In 43 of 44 scenarios an actor starts with the previous scenario's access token, refresh token, last API response and `pendingCredentials`, and in all 44 the spotlight starts on Charlie. No scenario depends on it yet: each passes alone and in five random orders, and all 44 pass with fresh actors.  
-**Success Criteria:**
-- [ ] After `reset()`, no actor holds a token, refresh token, last response or `pendingCredentials`, the spotlight is on Alice, and the default identities remain.
-- [ ] Four unit tests of `reset()` fail on today's code first, then pass, and run in step 0 of `verify`.
-- [ ] `verify` still reports 44 of 44 on both servers.
 
 #### POC-CAND-02: Prove the API reference and specification lint scripts fail on bad input — Score: 5
 **Priority Score:** Security Impact (1) + Breakage Probability (2) + Maintenance Burden (2) = **5 (LOW)**  
@@ -328,8 +344,8 @@ These are recorded for the owner. None is started or authorised, and each needs 
 | Priority | Count | Status Distribution |
 |---|---|---|
 | HIGH (20–30) | 0 | 3 Closed (POC-P3-02, AUTH-POC-MAINT-01, POC-CAND-03) |
-| MEDIUM (10–19) | 0 | 10 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05, POC-CAND-05, POC-CAND-06) |
+| MEDIUM (10–19) | 1 | POC-CAND-07 implemented, merges pending; 10 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05, POC-CAND-05, POC-CAND-06) |
 | LOW (0–9) | 0 | 2 Closed (POC-P3-03, POC-CAND-01) |
-| **Total Outstanding** | **0** | The unauthorised candidates POC-CAND-02, POC-CAND-04 and POC-CAND-07 remain excluded. |
+| **Total Outstanding** | **1** | POC-CAND-07, until its merges are recorded. The unauthorised candidates POC-CAND-02 and POC-CAND-04 remain excluded. |
 | Resolved | 15 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01, POC-CAND-01, POC-CAND-03, POC-CAND-05, POC-CAND-06 |
 
