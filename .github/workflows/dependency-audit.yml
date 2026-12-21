@@ -1,0 +1,190 @@
+name: Dependency audit
+
+# Weekly three-stack dependency audit (XPS-01 D6 / AUTH-POC-MAINT-02).
+# Audits Node.js (lockfile-only), Python (pip-audit), and .NET 9 (fail-closed NuGet JSON check).
+# Read-only permissions; cannot deploy Pages.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/dependency-audit.yml
+      - docs/dependency-audit-policy.md
+      - package.json
+      - package-lock.json
+      - sut-polyglot/python-authz/requirements.txt
+      - sut-polyglot/dotnet-userinfo/UserProfileService.csproj
+      - scripts/check-dotnet-audit.mjs
+      - scripts/tests/dotnet-audit.test.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  node-audit:
+    name: Audit Node.js dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Run lockfile-only npm audits and capture evidence
+        run: |
+          mkdir -p audit-evidence
+          set +e
+          npm audit --package-lock-only --omit=dev --json > audit-evidence/npm-audit-prod.json
+          PROD_EXIT=$?
+          npm audit --package-lock-only --json > audit-evidence/npm-audit-full.json
+          FULL_EXIT=$?
+          set -e
+
+          {
+            echo "### Node.js Dependency Audit"
+            echo ""
+            echo "| Audit scope | Exit code |"
+            echo "|---|---|"
+            echo "| Production (\`--omit=dev\`) | \`$PROD_EXIT\` |"
+            echo "| Full lockfile | \`$FULL_EXIT\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$PROD_EXIT" -ne 0 ]; then
+            echo "Production npm audit failed:"
+            npm audit --package-lock-only --omit=dev
+            exit "$PROD_EXIT"
+          fi
+          if [ "$FULL_EXIT" -ne 0 ]; then
+            echo "Full lockfile npm audit failed:"
+            npm audit --package-lock-only
+            exit "$FULL_EXIT"
+          fi
+          echo "OK: Node.js production and full lockfile audits passed with 0 vulnerabilities."
+
+      - name: Upload Node audit evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dependency-audit-node
+          path: audit-evidence/
+          if-no-files-found: error
+          retention-days: 7
+
+  python-audit:
+    name: Audit Python AuthZ dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: sut-polyglot/python-authz/requirements.txt
+
+      - name: Install pinned Python dependencies and pip-audit
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r sut-polyglot/python-authz/requirements.txt pip-audit
+
+      - name: Run pip-audit and capture evidence
+        run: |
+          mkdir -p audit-evidence
+          set +e
+          pip-audit -r sut-polyglot/python-authz/requirements.txt --format json --output audit-evidence/pip-audit.json
+          PIP_AUDIT_EXIT=$?
+          set -e
+
+          {
+            echo "### Python AuthZ Dependency Audit"
+            echo ""
+            echo "- Requirements file: \`sut-polyglot/python-authz/requirements.txt\`"
+            echo "- \`pip-audit\` exit code: \`$PIP_AUDIT_EXIT\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$PIP_AUDIT_EXIT" -ne 0 ]; then
+            cat audit-evidence/pip-audit.json
+            exit "$PIP_AUDIT_EXIT"
+          fi
+          echo "OK: pip-audit reported 0 vulnerabilities for sut-polyglot/python-authz/requirements.txt."
+
+      - name: Upload Python audit evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dependency-audit-python
+          path: audit-evidence/
+          if-no-files-found: error
+          retention-days: 7
+
+  dotnet-audit:
+    name: Audit .NET 9 UserProfile dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Set up .NET 9 SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore .NET project
+        run: dotnet restore sut-polyglot/dotnet-userinfo/UserProfileService.csproj
+
+      - name: Run .NET audit checker negative-control unit tests
+        run: node --test scripts/tests/dotnet-audit.test.mjs
+
+      - name: Run fail-closed NuGet audit check and capture evidence
+        run: |
+          mkdir -p audit-evidence
+          set +e
+          node scripts/check-dotnet-audit.mjs --report audit-evidence/nuget-audit.json
+          DOTNET_AUDIT_EXIT=$?
+          set -e
+
+          {
+            echo "### .NET 9 UserProfile Dependency Audit"
+            echo ""
+            echo "- Project: \`sut-polyglot/dotnet-userinfo/UserProfileService.csproj\`"
+            echo "- Fail-closed audit exit code: \`$DOTNET_AUDIT_EXIT\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit "$DOTNET_AUDIT_EXIT"
+
+      - name: Upload .NET audit evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dependency-audit-dotnet
+          path: audit-evidence/
+          if-no-files-found: error
+          retention-days: 7
