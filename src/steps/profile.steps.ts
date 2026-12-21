@@ -116,7 +116,12 @@ Then('the profile preferences email notifications should be false', async functi
 When('{word} attempts to update her profile with invalid email {string}', async function (_pronoun: string, invalidEmail: string) {
   const actor = stageManager.theActorInTheSpotlight();
   const tokens = actor.abilityTo(HoldTokens);
-  await actor.attemptsTo(ReplaceProfile.withRawPayload(tokens.userId || 'usr_alice_123', { email: invalidEmail }));
+  await actor.attemptsTo(
+    ReplaceProfile.withRawPayload(tokens.userId || 'usr_alice_123', {
+      name: 'Alice Smith',
+      email: invalidEmail
+    })
+  );
 });
 
 When('{word} requests deletion of his profile', async function (_pronoun: string) {

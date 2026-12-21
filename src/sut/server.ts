@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { AuthNService } from './authn/AuthNService.js';
 import { AuthZService } from './authz/AuthZService.js';
 import { UserProfileService } from './userinfo/UserProfileService.js';
@@ -19,7 +20,8 @@ export function createSutCluster(
   userinfoPort = 3003,
   eventBus = globalEventBus
 ): SutCluster {
-  const authn = new AuthNService(authnPort, eventBus);
+  const internalControlToken = process.env.INTERNAL_CONTROL_TOKEN || randomBytes(32).toString('hex');
+  const authn = new AuthNService(authnPort, eventBus, internalControlToken);
   const authz = new AuthZService(authzPort, eventBus);
   const userinfo = new UserProfileService(userinfoPort, eventBus);
 
@@ -29,7 +31,12 @@ export function createSutCluster(
     userinfo,
     eventBus,
     start: async () => {
-      await Promise.all([authn.start(), authz.start(), userinfo.start()]);
+      try {
+        await Promise.all([authn.start(), authz.start(), userinfo.start()]);
+      } catch (err) {
+        await Promise.allSettled([authn.stop(), authz.stop(), userinfo.stop()]);
+        throw err;
+      }
       console.log(' [SUT] All Auth Separation reference services started:');
       console.log(`       - AuthN Service (port ${authnPort}):        http://localhost:${authnPort} (Swagger UI: /docs)`);
       console.log(`       - AuthZ Service (port ${authzPort}):        http://localhost:${authzPort} (Swagger UI: /docs)`);

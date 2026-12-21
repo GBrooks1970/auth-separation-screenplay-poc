@@ -55,9 +55,6 @@ public class UpdateProfileRequest
     [JsonPropertyName("phone_number")]
     public string? PhoneNumber { get; set; }
 
-    [JsonPropertyName("theme")]
-    public string? Theme { get; set; }
-
     [JsonPropertyName("preferences")]
     public PreferencesUpdate? Preferences { get; set; }
 }

@@ -82,9 +82,9 @@ Then('the returned user ID should be {string}', async function (expectedUserId: 
   assert.equal(body.user_id, expectedUserId);
 });
 
-When('{word} requests public verification keys from {string}', async function (actorName: string, _endpoint: string) {
+When('{word} requests public verification keys from {string}', async function (actorName: string, endpoint: string) {
   const actor = stageManager.actorNamed(actorName);
-  await actor.attemptsTo(DiscoverKeys.fromJwks());
+  await actor.attemptsTo(DiscoverKeys.from(endpoint));
 });
 
 Then('the JWKS key set should contain at least {int} RSA verification key', async function (count: number) {
@@ -120,7 +120,8 @@ Then('the published key should verify the signature of a token issued to Alice',
 
 Given('{word} is an authenticated user with an active session', async function (actorName: string) {
   const actor = stageManager.actorNamed(actorName);
-  await actor.attemptsTo(AuthenticateWith.credentials('alice@example.com', 'Password123!'));
+  const username = actor.abilityTo(HoldTokens).username || 'alice@example.com';
+  await actor.attemptsTo(AuthenticateWith.credentials(username, 'Password123!'));
 });
 
 When('{word} sends a logout request with her/his bearer access token', async function (_pronoun: string) {
