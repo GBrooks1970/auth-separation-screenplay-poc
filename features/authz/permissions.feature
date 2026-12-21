@@ -66,3 +66,15 @@ Feature: Role-Based Access Control Evaluation
     When Anonymous requests permission on resource "UserProfile" without an action
     Then the AuthZ API should respond with status 401
     And the error code should be "UNAUTHENTICATED"
+
+  Scenario: Authenticated caller can retrieve the permissions catalog
+    Given Alice is an authenticated user with user ID "usr_alice_123"
+    When she requests the permissions catalog from the AuthZ API
+    Then the AuthZ API should respond with status 200
+    And the permissions catalog should list roles, actions and resources
+
+  Scenario: Unauthenticated request to the permissions catalog is refused
+    Given an unauthenticated request without a bearer token
+    When Anonymous requests the permissions catalog from the AuthZ API
+    Then the AuthZ API should respond with status 401
+    And the error code should be "UNAUTHENTICATED"
