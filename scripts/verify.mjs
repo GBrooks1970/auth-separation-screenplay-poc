@@ -48,7 +48,12 @@ console.log('4. Checking Project Contract & Backlog...');
 const contract = readFileSync('docs/project-contract.md', 'utf-8');
 const backlog = readFileSync('docs/backlog.md', 'utf-8');
 
-if (!contract.includes('npm run verify') || !backlog.includes('auth-separation-screenplay-poc')) {
+if (
+  !contract.includes('npm run verify') ||
+  /\bdocker compose\b/i.test(contract) ||
+  /\bpytest\b/i.test(contract) ||
+  !backlog.includes('auth-separation-screenplay-poc')
+) {
   throw new Error('Project contract or backlog validation failed.');
 }
 console.log('   [PASS] Verified docs/project-contract.md and docs/backlog.md');

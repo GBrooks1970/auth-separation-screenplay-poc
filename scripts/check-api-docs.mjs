@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { buildApiDocsArtefacts, SPEC_CONFIGS } from './render-api-docs-lib.mjs';
+import { buildApiDocsArtefacts, computeContractStats, SPEC_CONFIGS } from './render-api-docs-lib.mjs';
 
 /**
  * Verifies generated API reference artefacts against committed contracts and security invariants.
@@ -51,7 +51,8 @@ export function verifyApiDocs({ projectRoot = process.cwd(), htmlOverride } = {}
 
   const html = htmlOverride !== undefined ? htmlOverride : first.indexHtml;
 
-  // 3. Content coverage for all 4 contracts
+  // 3. Content coverage and dynamic statistics verification for all 4 contracts
+  const parsedFromDisk = [];
   for (const cfg of SPEC_CONFIGS) {
     const diskSource = readFileSync(resolve(projectRoot, cfg.relativePath), 'utf8');
     const doc = yaml.load(diskSource);
@@ -59,6 +60,7 @@ export function verifyApiDocs({ projectRoot = process.cwd(), htmlOverride } = {}
       check(false, `${cfg.relativePath} failed to parse as a valid specification with info.title`);
       continue;
     }
+    parsedFromDisk.push({ cfg, doc });
 
     // Title must appear
     const escapedTitle = doc.info.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -122,6 +124,28 @@ export function verifyApiDocs({ projectRoot = process.cwd(), htmlOverride } = {}
     );
   }
 
+  // 3b. Dynamic stats-bar assertions derived directly from committed contracts
+  const expectedStats = computeContractStats(parsedFromDisk);
+  const expectedStatEntries = [
+    [expectedStats.contracts, 'Service Contracts'],
+    [expectedStats.restOperations, 'REST Operations'],
+    [expectedStats.restPaths, 'REST Paths'],
+    [expectedStats.eventChannels, 'Event Channels'],
+    [expectedStats.domainEvents, 'Domain Events'],
+    [expectedStats.contractSchemas, 'Contract Schemas']
+  ];
+  for (const [value, label] of expectedStatEntries) {
+    const expectedMarkup = `<span class="stat-val">${value}</span> ${label}`;
+    check(
+      html.includes(expectedMarkup),
+      `reference stats bar drifted for "${label}": expected "${expectedMarkup}"`,
+    );
+  }
+  check(
+    !html.includes('Green BDD Verification'),
+    'reference must not hardcode static BDD verification claims in the stats bar',
+  );
+
   // 4. Self-containment & security constraints
   check(
     !/<(script|link|img)[^>]+src=["']https?:\/\//i.test(html),
@@ -148,7 +172,8 @@ export function verifyApiDocs({ projectRoot = process.cwd(), htmlOverride } = {}
     ok: problems.length === 0,
     problems,
     byteLength: Buffer.byteLength(html, 'utf8'),
-    contractCount: SPEC_CONFIGS.length
+    contractCount: SPEC_CONFIGS.length,
+    stats: expectedStats
   };
 }
 
@@ -165,8 +190,12 @@ export function checkApiDocs({ projectRoot = process.cwd(), quiet = false } = {}
     throw new Error(`check-api-docs: FAIL\n  - ${result.problems.join('\n  - ')}`);
   }
   if (!quiet) {
+    const { stats } = result;
     console.log(
-      `   [PASS] check-api-docs: PASS (deterministic, ${result.contractCount} contracts covered, self-contained; ${result.byteLength} bytes)`,
+      `   [PASS] check-api-docs: PASS (deterministic, ${result.contractCount} contracts, ` +
+        `${stats.restOperations} REST ops across ${stats.restPaths} paths, ` +
+        `${stats.eventChannels} channels, ${stats.domainEvents} events, ` +
+        `${stats.contractSchemas} schemas, self-contained; ${result.byteLength} bytes)`,
     );
   }
   return result;

@@ -22,6 +22,66 @@ test('check-api-docs passes on the committed repository specifications', () => {
   const result = verifyApiDocs({ projectRoot: process.cwd() });
   assert.equal(result.ok, true, `Unexpected problems: ${result.problems.join('; ')}`);
   assert.ok(result.byteLength > 0);
+  assert.deepEqual(result.stats, {
+    contracts: 4,
+    restOperations: 12,
+    restPaths: 9,
+    eventChannels: 4,
+    domainEvents: 9,
+    contractSchemas: 32
+  });
+});
+
+test('check-api-docs fails closed when the stats-bar REST operation count drifts', () => {
+  const { indexHtml } = buildApiDocsArtefacts(process.cwd());
+  const driftedHtml = indexHtml.replace(
+    '<span class="stat-val">12</span> REST Operations',
+    '<span class="stat-val">9</span> REST Operations'
+  );
+  assert.notEqual(driftedHtml, indexHtml, 'Expected rendered HTML to contain 12 REST Operations');
+  const result = verifyApiDocs({ projectRoot: process.cwd(), htmlOverride: driftedHtml });
+  assert.equal(result.ok, false, 'Expected drifted REST operation count to fail verification');
+  assert.ok(
+    result.problems.some((p) => p.includes('REST Operations')),
+    `Expected REST Operations drift message, got: ${result.problems.join('; ')}`
+  );
+});
+
+test('render-api-docs falls back to document-level security when operation security is omitted', () => {
+  withTempCopyOfSpecs((dir) => {
+    const specPath = join(dir, 'specs', 'userinfo-api_v1.yaml');
+    writeFileSync(
+      specPath,
+      [
+        'openapi: 3.1.0',
+        'info:',
+        '  title: User Profile API',
+        '  version: 1.0.0',
+        'security:',
+        '  - bearerAuth: []',
+        'paths:',
+        '  /profiles/{user_id}:',
+        '    get:',
+        '      summary: Retrieve user profile',
+        '      responses:',
+        '        "200":',
+        '          description: OK',
+        'components:',
+        '  securitySchemes:',
+        '    bearerAuth:',
+        '      type: http',
+        '      scheme: bearer',
+        '  schemas: {}'
+      ].join('\n'),
+      'utf8'
+    );
+    const { indexHtml } = buildApiDocsArtefacts(dir);
+    const userinfoSection = indexHtml.slice(indexHtml.indexOf('id="spec-userinfo"'));
+    assert.ok(
+      userinfoSection.includes('Bearer JWT Required'),
+      'Expected operation without explicit op.security to inherit doc.security Bearer JWT Required badge'
+    );
+  });
 });
 
 test('check-api-docs fails closed on a missing or corrupted specification file', () => {

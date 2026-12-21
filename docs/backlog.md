@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 23. POC-CAND-07 closed on 2026-12-18: [PR 34](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/34) merged as `5f210f8` and [PR 35](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/35) as `4ecea62`, and on main [CI run 50241102495](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/50241102495) reported 11 of 11 unit tests and 44 of 44 scenarios on both servers on Node 20 and 22. No item is outstanding. The ten roadmap tickets remain closed.
+**Version:** 24. `AUTH-POC-MAINT-02` implemented on 2026-12-21 on branch `maint/auth-poc-maint-02-xps-01-residual-hardening` under owner-approved [plan v1](implementation-plans/2026-12-21_auth-poc-maint-02-xps-01-residual-hardening.md) (subsuming `POC-CAND-02` and `POC-CAND-04`, awaiting owner merge authority). The ten roadmap tickets remain closed.
+
+Version 23 closed POC-CAND-07 on 2026-12-18: [PR 34](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/34) merged as `5f210f8` and [PR 35](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/35) as `4ecea62`, and on main [CI run 50241102495](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/50241102495) reported 11 of 11 unit tests and 44 of 44 scenarios on both servers on Node 20 and 22. No item is outstanding. The ten roadmap tickets remain closed.
 
 Version 22 recorded POC-CAND-07 as implemented on 2026-12-17 under the owner-approved [plan v1](implementation-plans/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md): `TestStageManager.reset()` dismisses every actor, so no scenario starts with another's tokens, response or credentials. Merges and main CI are still to be recorded. The ten roadmap tickets remain closed.
 
@@ -34,8 +36,8 @@ Version 8 recorded POC-CAND-02 from P-15 batch 2 on 2026-12-13. Nothing was outs
 
 Version 7 — One unauthorised candidate, POC-CAND-01, added from the portfolio verdict-script survey (P-15) on 2026-12-12.  
 Version 6 — **Phase 3 Operational Hardening & Maintenance Complete** (2026-09-09). Strategy 3 (Specification-First Monorepo with Phased Multi-Stack Parity).  
-**Last Updated:** 2026-12-15  
-**Based on:** Design Specification Draft ([`../project-specs/potential-project-outlines/auth-separation-screenplay-poc.md`](../../project-specs/potential-project-outlines/auth-separation-screenplay-poc.md)) and Initial Code Review (`.review/CODE_REVIEW_Antigravity_v1_20260819T1000Z`)
+**Last Updated:** 2026-12-21  
+**Based on:** Original Design Specification Draft (archived outside this repository), Initial Code Review (`.review/CODE_REVIEW_Antigravity_v1_20260819T1000Z`), and Antigravity Gemini 4 v1 Code Review (`.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md`)
 
 This backlog tracks the phased delivery of `auth-separation-screenplay-poc`. Ordering is by phase and priority score.
 
@@ -320,27 +322,38 @@ deployed the API reference.
 
 The rest of R-07 is not tracked here yet.
 
-## Candidates (not authorised)
+### AUTH-POC-MAINT-02. XPS-01 Tranche 2 residual hardening, fail-closed gates, weekly audit and documentation reconciliation
 
-These are recorded for the owner. None is started or authorised, and each needs an implementation plan and owner approval first. They do not count as outstanding.
+**In progress (implemented on branch `maint/auth-poc-maint-02-xps-01-residual-hardening`, awaiting owner merge authority).** Approved by Gary Brooks on 2026-12-21 under [plan v1](implementation-plans/2026-12-21_auth-poc-maint-02-xps-01-residual-hardening.md) (decisions `M2-D1` to `M2-D5` option a; owner retains sole merge authority). Closes the remaining findings from the Antigravity Gemini 4 v1 review (`R-02` to `R-11`), delivers `POC-CAND-02` and `POC-CAND-04`, adds the weekly three-stack dependency-audit workflow (`XPS-01` D6), resolves `semver@7.7.4` (`GHSA-rfgr-cjwv-66j6`), and reconciles static API reference metrics and project documentation.
+
+  - [x] Workstream A: explicit `js-yaml`, scoped `semver: 7.8.6` override (`0/0` npm audit), pinned Python requirements, fail-closed `scripts/check-dotnet-audit.mjs`, weekly `.github/workflows/dependency-audit.yml`, and `docs/dependency-audit-policy.md`.
+  - [x] Workstream B (`POC-CAND-02`, `POC-CAND-04`): `@redocly/cli` wired in `verify.mjs` Step 1, delegated `validate-asyncapi.mjs` and `validate-gherkin.mjs`, `check-api-docs.mjs` wired in Step 5, and permanent `node:test` negative controls in Step 0.
+  - [x] Workstream C: `X-Internal-Test-Token` guards on `POST /events` and `POST /internal/reset`, shared `src/sut/httpHelpers.ts`, User Profile `PUT` `404`/`400` and nested `preferences.theme` parity across Node and C#, 4 new BDD scenarios (48 total, 12/12 OpenAPI ops), fixed C# `/docs` with SRI and `\u003c` escaping, hardened polyglot launcher and HTTP client timeouts, and minor `R-07` step fixes.
+  - [x] Workstream D: dynamic stats bar in `render-api-docs-lib.mjs` (`12` REST ops across `9` paths) with `doc.security` fallback and `check-api-docs.mjs` assertions; reconciled `docs/project-contract.md`, `README.md`, `docs/backlog.md`, and `CHANGELOG.md`.
+  - [x] Workstream E: SHA-pinned GitHub Actions with `persist-credentials: false`, `concurrency`, lockfile-only `npm audit`, failure uploads in `ci.yml`, and `timeout-minutes: 10` in `pages.yml`.
+  - [ ] Owner merge and post-merge main CI / Pages verification.
+
+## Candidates (subsumed by AUTH-POC-MAINT-02; closing upon merge)
+
+Both previously recorded candidates are implemented in `AUTH-POC-MAINT-02` and will close once the owner merges the maintenance PR.
 
 #### POC-CAND-02: Prove the API reference and specification lint scripts fail on bad input — Score: 5
 **Priority Score:** Security Impact (1) + Breakage Probability (2) + Maintenance Burden (2) = **5 (LOW)**  
-**Status:** Candidate, added 2026-12-13. Not started and not authorised.  
+**Status:** Implemented in `AUTH-POC-MAINT-02` (2026-12-21); awaiting owner merge.  
 **Provenance:** Portfolio [verdict-script survey](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/portfolio-docs/PORTFOLIO_VERDICT_SCRIPT_NEGATIVE_CONTROLS_SURVEY_2026-12-12.md) (P-15), read at `ce388ca` and re-checked at `56fee8e`, under the owner-approved [batch 2 plan](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-12_p15-phase1-batch2-sort-remaining-rows.md).  
 **Problem:** The repository has no unit tests, so nothing proves that `scripts/check-api-docs.mjs` (`check:api-docs`, the Pages "Check API reference" step), `scripts/validate-asyncapi.mjs` or `scripts/validate-gherkin.mjs` fails on a missing, empty or malformed input. The last two are also outside the `verify` chain, which re-implements them. `check-api-docs.mjs` imports `js-yaml`, which is not a declared devDependency.  
 **Success Criteria:**
-- [ ] One bad-input fixture per script, with a test that expects a non-zero exit.
-- [ ] Either the two lint scripts join `verify`, or the duplicate logic in `verify.mjs` is removed and they are called instead.
+- [x] One bad-input fixture per script, with a test that expects a non-zero exit (`scripts/tests/contract-gates.test.mjs`, `scripts/tests/api-docs-gate.test.mjs`).
+- [x] Duplicate logic removed from `scripts/verify.mjs`; Steps 2 and 3 delegate to `validate-asyncapi.mjs` and `validate-gherkin.mjs`, and `js-yaml` is declared in `package.json` `devDependencies`.
 
 #### POC-CAND-04: Lint the OpenAPI contracts in `verify` and check the API reference on pull requests — Score: 9
 **Priority Score:** Security Impact (2) + Breakage Probability (4) + Maintenance Burden (3) = **9 (LOW)**  
-**Status:** Candidate, added 2026-12-15. Not started and not authorised.  
+**Status:** Implemented in `AUTH-POC-MAINT-02` (2026-12-21); awaiting owner merge.  
 **Provenance:** The [Antigravity Gemini 4 review](../.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2043Z/02_RISKS_AND_ISSUES.md) of 13 December 2026, finding R-02 (HIGH). Its scenario-count part was POC-CAND-01; delegating to the lint scripts overlaps POC-CAND-02.  
 **Problem:** Step 1 of `verify` only checks that each OpenAPI file contains the text `openapi: 3.1.0`; it does not lint it, so a contract can break without failing the gate. `check:api-docs` runs only in the Pages workflow, so a pull request can change a contract without the API reference check.  
 **Success Criteria:**
-- [ ] `verify` lints the OpenAPI contracts with the project's existing tooling, with a recorded failing control.
-- [ ] Pull-request CI runs `check:api-docs`.
+- [x] `verify` Step 1 runs `@redocly/cli` `lint` across all OpenAPI 3.1 specs, with permanent and live failing controls recorded.
+- [x] `verify` Step 5 runs `scripts/check-api-docs.mjs` on every pull request in `.github/workflows/ci.yml`.
 
 ---
 
@@ -348,9 +361,9 @@ These are recorded for the owner. None is started or authorised, and each needs 
 
 | Priority | Count | Status Distribution |
 |---|---|---|
-| HIGH (20–30) | 0 | 3 Closed (POC-P3-02, AUTH-POC-MAINT-01, POC-CAND-03) |
-| MEDIUM (10–19) | 0 | 11 Closed (POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-04, POC-P3-05, POC-CAND-05, POC-CAND-06, POC-CAND-07) |
-| LOW (0–9) | 0 | 2 Closed (POC-P3-03, POC-CAND-01) |
-| **Total Outstanding** | **0** | The unauthorised candidates POC-CAND-02 and POC-CAND-04 remain excluded. |
+| HIGH (20–30) | 1 | 1 In Progress (`AUTH-POC-MAINT-02`, awaiting owner merge); 3 Closed (`POC-P3-02`, `AUTH-POC-MAINT-01`, `POC-CAND-03`) |
+| MEDIUM (10–19) | 0 | 11 Closed (`POC-P0-01`, `POC-P0-02`, `POC-P1-01`, `POC-P1-02`, `POC-P2-01`, `POC-P3-01`, `POC-P3-04`, `POC-P3-05`, `POC-CAND-05`, `POC-CAND-06`, `POC-CAND-07`) |
+| LOW (0–9) | 0 | 2 Closed (`POC-P3-03`, `POC-CAND-01`); `POC-CAND-02` and `POC-CAND-04` implemented under `AUTH-POC-MAINT-02` |
+| **Total Outstanding** | **1** | `AUTH-POC-MAINT-02` implemented on branch and awaiting owner merge. |
 | Resolved | 16 | POC-P0-01, POC-P0-02, POC-P1-01, POC-P1-02, POC-P2-01, POC-P3-01, POC-P3-02, POC-P3-03, POC-P3-04, POC-P3-05, AUTH-POC-MAINT-01, POC-CAND-01, POC-CAND-03, POC-CAND-05, POC-CAND-06, POC-CAND-07 |
 

@@ -149,12 +149,59 @@ function renderSchema(specId, name, schema) {
   ].join('\n');
 }
 
-function renderOperation(specId, method, path, op, commonParameters = []) {
+const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'options', 'head'];
+
+/**
+ * Computes contract summary counts directly from parsed OpenAPI and AsyncAPI documents.
+ * @param {Array<{ cfg: { type: string }, doc: any }>} parsedSpecs
+ */
+export function computeContractStats(parsedSpecs) {
+  let restOperations = 0;
+  let restPaths = 0;
+  let eventChannels = 0;
+  let domainEvents = 0;
+  let contractSchemas = 0;
+
+  for (const { cfg, doc } of parsedSpecs) {
+    if (cfg.type === 'openapi') {
+      const paths = Object.values(doc.paths ?? {});
+      restPaths += paths.length;
+      for (const pathItem of paths) {
+        if (!pathItem || typeof pathItem !== 'object') continue;
+        for (const method of HTTP_METHODS) {
+          if (pathItem[method]) {
+            restOperations += 1;
+          }
+        }
+      }
+      contractSchemas += Object.keys(doc.components?.schemas ?? {}).length;
+    } else if (cfg.type === 'asyncapi') {
+      eventChannels += Object.keys(doc.channels ?? {}).length;
+      domainEvents += Object.keys(doc.components?.messages ?? {}).length;
+      contractSchemas += Object.keys(doc.components?.schemas ?? {}).length;
+    }
+  }
+
+  return {
+    contracts: parsedSpecs.length,
+    restOperations,
+    restPaths,
+    eventChannels,
+    domainEvents,
+    contractSchemas
+  };
+}
+
+function renderOperation(specId, method, path, op, commonParameters = [], docSecurity = undefined) {
   const methodUpper = escapeHtml(method.toUpperCase());
   const methodLower = escapeHtml(method.toLowerCase());
 
-  // Security badge
-  const isPublic = !op.security || op.security.length === 0 || (op.security.length === 1 && Object.keys(op.security[0]).length === 0);
+  // Security badge: honour operation-level security first, falling back to document-level security
+  const effectiveSecurity = op.security !== undefined ? op.security : docSecurity;
+  const isPublic =
+    !effectiveSecurity ||
+    effectiveSecurity.length === 0 ||
+    (effectiveSecurity.length === 1 && Object.keys(effectiveSecurity[0]).length === 0);
   const securityBadge = isPublic
     ? '<span class="badge badge-public">Public (No Auth)</span>'
     : '<span class="badge badge-auth">Bearer JWT Required</span>';
@@ -246,10 +293,9 @@ function renderOpenApiSpec(meta, doc) {
   const operationsHtml = paths
     .flatMap(([path, pathItem]) => {
       const commonParams = pathItem.parameters ?? [];
-      const methods = ['get', 'post', 'put', 'patch', 'delete', 'options', 'head'];
-      return methods
+      return HTTP_METHODS
         .filter((m) => pathItem[m])
-        .map((m) => renderOperation(meta.id, m, path, pathItem[m], commonParams));
+        .map((m) => renderOperation(meta.id, m, path, pathItem[m], commonParams, doc.security));
     })
     .join('\n');
 
@@ -714,6 +760,8 @@ export function buildApiDocsArtefacts(projectRoot = process.cwd()) {
     };
   });
 
+  const stats = computeContractStats(parsedSpecs);
+
   const sectionsHtml = parsedSpecs
     .map(({ cfg, doc }) => {
       if (cfg.type === 'openapi') {
@@ -745,12 +793,12 @@ export function buildApiDocsArtefacts(projectRoot = process.cwd()) {
       <strong>Static API Reference.</strong> This documentation is generated directly from the project's committed OpenAPI 3.1 and AsyncAPI 3.0 contracts (<code>specs/authn-api_v1.yaml</code>, <code>specs/authz-api_v1.yaml</code>, <code>specs/userinfo-api_v1.yaml</code>, and <code>specs/events_v1.yaml</code>). It documents the architectural contracts only. It is <strong>not</strong> a running service and does <strong>not</strong> execute network requests to backend services (<code>http://localhost:3001</code>, <code>3002</code>, <code>3003</code>, or <code>localhost:6379</code>).
     </div>
     <div class="stats-bar">
-      <div class="stat-item"><span class="stat-val">4</span> Service Contracts</div>
-      <div class="stat-item"><span class="stat-val">9</span> REST Operations</div>
-      <div class="stat-item"><span class="stat-val">4</span> Event Channels</div>
-      <div class="stat-item"><span class="stat-val">9</span> Domain Events</div>
-      <div class="stat-item"><span class="stat-val">32</span> Contract Schemas</div>
-      <div class="stat-item"><span class="stat-val">100%</span> Green BDD Verification</div>
+      <div class="stat-item"><span class="stat-val">${stats.contracts}</span> Service Contracts</div>
+      <div class="stat-item"><span class="stat-val">${stats.restOperations}</span> REST Operations</div>
+      <div class="stat-item"><span class="stat-val">${stats.restPaths}</span> REST Paths</div>
+      <div class="stat-item"><span class="stat-val">${stats.eventChannels}</span> Event Channels</div>
+      <div class="stat-item"><span class="stat-val">${stats.domainEvents}</span> Domain Events</div>
+      <div class="stat-item"><span class="stat-val">${stats.contractSchemas}</span> Contract Schemas</div>
     </div>
     <nav class="tabs-nav" aria-label="Service Specifications Navigation">
       ${allTabsHtml}
@@ -776,5 +824,5 @@ export function buildApiDocsArtefacts(projectRoot = process.cwd()) {
     content: rawYaml
   }));
 
-  return { indexHtml, specFiles };
+  return { indexHtml, specFiles, stats };
 }
