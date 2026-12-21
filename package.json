@@ -12,7 +12,7 @@
     "test:bdd": "node --import tsx ./node_modules/@cucumber/cucumber/bin/cucumber.js",
     "test:polyglot": "node scripts/run-polyglot-tests.mjs",
     "test": "node --import tsx ./node_modules/@cucumber/cucumber/bin/cucumber.js",
-    "test:unit": "node --import tsx --test scripts/tests/scenario-count.test.mjs scripts/tests/stage-reset.test.mjs",
+    "test:unit": "node --import tsx --test scripts/tests/scenario-count.test.mjs scripts/tests/stage-reset.test.mjs scripts/tests/contract-gates.test.mjs scripts/tests/api-docs-gate.test.mjs scripts/tests/dotnet-audit.test.mjs",
     "verify": "node scripts/verify.mjs",
     "docs:api": "node scripts/generate-api-docs.mjs",
     "check:api-docs": "node scripts/check-api-docs.mjs",

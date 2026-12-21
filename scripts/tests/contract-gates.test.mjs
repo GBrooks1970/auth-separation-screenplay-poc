@@ -8,17 +8,17 @@ import test from 'node:test';
 import { validateAsyncApi } from '../validate-asyncapi.mjs';
 import { validateGherkin } from '../validate-gherkin.mjs';
 
-function withTempDir(prefix, fn) {
+async function withTempDir(prefix, fn) {
   const dir = mkdtempSync(join(tmpdir(), prefix));
   try {
-    return fn(dir);
+    return await fn(dir);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
-test('redocly lint exits non-zero on invalid OpenAPI YAML fixture', () => {
-  withTempDir('redocly-bad-', (dir) => {
+test('redocly lint exits non-zero on invalid OpenAPI YAML fixture', async () => {
+  await withTempDir('redocly-bad-', (dir) => {
     const badSpec = join(dir, 'bad-openapi.yaml');
     writeFileSync(
       badSpec,
@@ -104,7 +104,7 @@ test('validate-gherkin fails on empty directory, dual-Feature file, zero-scenari
   await withTempDir('gherkin-syntax-', async (dir) => {
     writeFileSync(
       join(dir, 'broken.feature'),
-      'Feature: Broken syntax\n  Scenario: Bad step\n    NotAValidKeyword this should fail\n',
+      'Feature: Broken syntax\n  Scenario: Bad step\n    Given a valid step\n    NotAValidKeyword this should fail\n',
       'utf8'
     );
     await assert.rejects(() => validateGherkin(dir, { quiet: true, minScenarios: 1 }));
