@@ -1,7 +1,7 @@
 ---
 version: 1
 created: 2026-12-21T16:33Z
-updated: 2026-12-21T18:54Z
+updated: 2026-12-21T22:41Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: AUTH-POC-MAINT-02
@@ -319,4 +319,10 @@ Verbatim owner decision:
 
 ## Outcome
 
-In progress on branch `maint/auth-poc-maint-02-xps-01-residual-hardening`. Implementation pending; awaiting owner merge authority after PR verification.
+Implemented and verified locally on branch `maint/auth-poc-maint-02-xps-01-residual-hardening` (commits `15c13b0` through `4d66fb6` plus records commit; base `main` at `2e5c791`). Awaiting hosted PR CI verification and explicit project-owner merge authority (`status: in-progress`, `delivered: in-progress` retained until after owner merge and main CI/Pages verification).
+
+  - **Local audits:** `npm audit --package-lock-only --omit=dev` = `0`, `npm audit --package-lock-only` = `0`, `npm audit` = `0`; `node scripts/check-dotnet-audit.mjs` = `OK: 0 vulnerable NuGet packages across 1 project (UserProfileService)`.
+  - **Local build & unit suite:** `npm run build` (`0` warnings, `0` errors); `npm run test:unit` = `28/28` passed (11 existing + 17 new negative-control/gate tests).
+  - **Unified verification gate (`npm run verify`):** exit `0` across Steps 0 to 7 (`28/28` unit tests, 3 OpenAPI specs linted by `@redocly/cli`, AsyncAPI 3.0.0 valid, 48 Gherkin scenarios across 9 feature files, `check-api-docs` PASS with `4` contracts / `12` REST ops / `9` paths / `4` channels / `9` events / `32` schemas / `75147` bytes, **48 of 48** declared BDD scenarios passing on both Node.js SUT and Polyglot SUT, `218` steps each).
+  - **Negative controls:** Workstream B tests-first (`83fa8a1`) exited `1`; Workstream C tests-first (`d8a50f5`) exited `1` on both Node and Polyglot (`48 scenarios: 2 failed, 46 passed`); pre-fix Polyglot probes confirmed empty `/docs` spec and unauthenticated `200` on `/events` and `/internal/reset`; post-fix probes confirmed `/docs` HTTP `200` with spec + SRI, `403` on unauthenticated/wrong-token internal routes, `400` on invalid JSON `PUT`, top-level `theme` ignored, and ports `3001-3003` free; disposable invalid-OpenAPI `$ref` probe exited `1` at Step 1 (`no-unresolved-refs`) and recovered cleanly to exit `0` upon restoration.
+  - **Records:** [implementation log](../implementation-logs/2026-12-21_auth-poc-maint-02-xps-01-residual-hardening.md) and [walkthrough](../walkthroughs/2026-12-21_auth-poc-maint-02-xps-01-residual-hardening.md). Hosted PR CI and post-merge main CI/Pages links will be appended upon merge.
