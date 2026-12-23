@@ -60,7 +60,7 @@ export class TestStageManager {
     globalEventBus.clear();
     await this.sut.reset();
 
-    // Default tokens and role initialization per actor name
+    // Default tokens and role initialisation per actor name
     const alice = this.actorNamed('Alice');
     alice.abilityTo(HoldTokens).set({ userId: 'usr_alice_123', username: 'alice@example.com', role: 'SecurityAdmin' });
 

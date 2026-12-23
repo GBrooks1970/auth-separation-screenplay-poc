@@ -12,7 +12,8 @@ import type { DomainEvent } from '../sut/types.js';
 
 Given('{word} authenticates with valid credentials', async function (actorName: string) {
   const actor = stageManager.actorNamed(actorName);
-  await actor.attemptsTo(AuthenticateWith.credentials('alice@example.com', 'Password123!'));
+  const username = actor.abilityTo(HoldTokens).username || 'alice@example.com';
+  await actor.attemptsTo(AuthenticateWith.credentials(username, 'Password123!'));
 });
 
 When('the AuthN API issues a signed JWT token', function () {

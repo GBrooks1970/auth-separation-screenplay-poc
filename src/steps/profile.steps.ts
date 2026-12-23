@@ -116,7 +116,12 @@ Then('the profile preferences email notifications should be false', async functi
 When('{word} attempts to update her profile with invalid email {string}', async function (_pronoun: string, invalidEmail: string) {
   const actor = stageManager.theActorInTheSpotlight();
   const tokens = actor.abilityTo(HoldTokens);
-  await actor.attemptsTo(ReplaceProfile.withRawPayload(tokens.userId || 'usr_alice_123', { email: invalidEmail }));
+  await actor.attemptsTo(
+    ReplaceProfile.withRawPayload(tokens.userId || 'usr_alice_123', {
+      name: 'Alice Smith',
+      email: invalidEmail
+    })
+  );
 });
 
 When('{word} requests deletion of his profile', async function (_pronoun: string) {
@@ -167,6 +172,23 @@ When(
     await actor.attemptsTo(
       ReplaceProfile.withRawPayload(tokens.userId || 'usr_alice_123', { name, email, preferences: { theme } })
     );
+  }
+);
+
+When(
+  '{word} replaces profile {string} with name {string}, email {string}, and theme {string}',
+  async function (_pronoun: string, userId: string, name: string, email: string, theme: string) {
+    const actor = stageManager.theActorInTheSpotlight();
+    await actor.attemptsTo(ReplaceProfile.withDetails(userId, name, email, theme as any));
+  }
+);
+
+When(
+  '{word} attempts to replace her profile without a name and with email {string}',
+  async function (_pronoun: string, email: string) {
+    const actor = stageManager.theActorInTheSpotlight();
+    const tokens = actor.abilityTo(HoldTokens);
+    await actor.attemptsTo(ReplaceProfile.withRawPayload(tokens.userId || 'usr_alice_123', { email }));
   }
 );
 

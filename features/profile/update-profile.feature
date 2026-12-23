@@ -57,3 +57,15 @@ Feature: User Profile Update and Preference Modification
     When the caller requests deletion of profile "usr_alice_123" with only an x-bypass-auth header
     Then the response status code should be 401
     And the error code should be "UNAUTHENTICATED"
+
+  Scenario: Replacing a non-existent profile returns not found
+    Given Alice is an authenticated user with user ID "usr_alice_123"
+    When she replaces profile "usr_nonexistent_999" with name "Ghost User", email "ghost@example.com", and theme "dark"
+    Then the response status code should be 404
+    And the error code should be "PROFILE_NOT_FOUND"
+
+  Scenario: Replacing a profile without required name fails validation
+    Given Alice is an authenticated user with user ID "usr_alice_123"
+    When she attempts to replace her profile without a name and with email "alice@example.com"
+    Then the response status code should be 400
+    And the validation error details should highlight field "name"

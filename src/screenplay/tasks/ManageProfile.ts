@@ -30,7 +30,11 @@ export class RetrieveProfile extends Task {
 
 export class ReplaceProfile extends Task {
   static withDetails(userId: string, name: string, email: string, theme: 'light' | 'dark' | 'system'): ReplaceProfile {
-    return new ReplaceProfile(`replace profile for "${userId}" with name "${name}"`, userId, { name, email, theme });
+    return new ReplaceProfile(`replace profile for "${userId}" with name "${name}"`, userId, {
+      name,
+      email,
+      preferences: { theme }
+    });
   }
 
   static withRawPayload(userId: string, payload: any): ReplaceProfile {
@@ -122,16 +126,26 @@ export class DeleteProfile extends Task {
 }
 
 export class DiscoverKeys extends Task {
-  static fromJwks(): DiscoverKeys {
-    return new DiscoverKeys('discover JWKS public verification keys');
+  static from(endpoint: string): DiscoverKeys {
+    return new DiscoverKeys(`discover JWKS public verification keys from "${endpoint}"`, endpoint);
   }
 
-  constructor(description: string) {
+  static fromJwks(): DiscoverKeys {
+    return DiscoverKeys.from('/.well-known/jwks.json');
+  }
+
+  constructor(
+    description: string,
+    private readonly endpoint: string = '/.well-known/jwks.json'
+  ) {
     super(description);
   }
 
   async performAs(actor: ActivityActor): Promise<void> {
     const api = actor.abilityTo(CallAnApi);
-    await api.sendRequest('GET', 'http://localhost:3001/.well-known/jwks.json');
+    const target = this.endpoint.startsWith('http')
+      ? this.endpoint
+      : `http://localhost:3001${this.endpoint.startsWith('/') ? '' : '/'}${this.endpoint}`;
+    await api.sendRequest('GET', target);
   }
 }

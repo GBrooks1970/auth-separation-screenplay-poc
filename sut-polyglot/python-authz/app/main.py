@@ -3,8 +3,10 @@
 Implements OpenAPI 3.1 specification at specs/authz-api_v1.yaml.
 """
 
+import hmac
 import json
 import os
+import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -165,17 +167,30 @@ def authenticate(request: Request) -> Tuple[Optional[str], Optional[JSONResponse
 
 
 def emit_event(channel: str, name: str, payload: dict):
-    """Dispatches domain event to centralized event broker."""
+    """Dispatches domain event to centralised event broker."""
+    headers = {"Content-Type": "application/json"}
+    control_token = os.environ.get("INTERNAL_CONTROL_TOKEN", "")
+    if control_token:
+        headers["X-Internal-Test-Token"] = control_token
     try:
         req = urllib.request.Request(
-            "http://localhost:3001/events",
+            f"{AUTHN_URL}/events",
             data=json.dumps({"channel": channel, "name": name, "payload": payload}).encode("utf-8"),
-            headers={"Content-Type": "application/json"}
+            headers=headers
         )
-        urllib.request.urlopen(req, timeout=1.0)
-    except Exception:
-        # Gracefully handle disconnected broker in standalone unit runs
-        pass
+        with urllib.request.urlopen(req, timeout=2.0) as resp:
+            if resp.status >= 300:
+                print(
+                    f"[authz-python] Event bridge rejected {name} on {channel} with HTTP {resp.status}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+    except Exception as exc:
+        print(
+            f"[authz-python] Failed to emit event {name} on {channel}: {exc}",
+            file=sys.stderr,
+            flush=True,
+        )
 
 
 @app.post(
@@ -306,7 +321,14 @@ def get_permissions_catalog(http_request: Request):
 
 
 @app.post("/internal/reset", summary="Reset in-memory state for test isolation")
-def reset_state():
+def reset_state(http_request: Request):
+    expected_token = os.environ.get("INTERNAL_CONTROL_TOKEN", "")
+    provided_token = http_request.headers.get("x-internal-test-token", "")
+    if not expected_token or not provided_token or not hmac.compare_digest(provided_token, expected_token):
+        return JSONResponse(
+            status_code=status.HTTP_403_FORBIDDEN,
+            content={"code": "FORBIDDEN", "message": "Valid X-Internal-Test-Token header is required"},
+        )
     global user_roles
     user_roles = dict(INITIAL_ROLES)
     return {"status": "reset", "service": "authz-python"}

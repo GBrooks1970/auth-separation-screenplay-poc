@@ -49,6 +49,19 @@ When('{word} requests the assigned roles of {string} from the AuthZ API', async 
   await actor.attemptsTo(CheckPermission.queryRoles(userId));
 });
 
+When('{word} requests the permissions catalog from the AuthZ API', async function (_pronoun: string) {
+  const actor = stageManager.theActorInTheSpotlight();
+  await actor.attemptsTo(CheckPermission.queryPermissionsCatalog());
+});
+
+Then('the permissions catalog should list roles, actions and resources', async function () {
+  const actor = stageManager.theActorInTheSpotlight();
+  const body = await actor.answer(TheLastResponse.body());
+  assert.ok(Array.isArray(body?.roles) && body.roles.includes('SecurityAdmin'), `Expected roles array in ${JSON.stringify(body)}`);
+  assert.ok(Array.isArray(body?.actions) && body.actions.includes('UPDATE'), `Expected actions array in ${JSON.stringify(body)}`);
+  assert.ok(Array.isArray(body?.resources) && body.resources.includes('UserProfile'), `Expected resources array in ${JSON.stringify(body)}`);
+});
+
 Then('the AuthZ validation error should be {string}', async function (expectedError: string) {
   const actor = stageManager.theActorInTheSpotlight();
   const body = await actor.answer(TheLastResponse.body());

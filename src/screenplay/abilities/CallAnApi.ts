@@ -39,7 +39,8 @@ export class CallAnApi extends Ability {
 
     const options: RequestInit = {
       method,
-      headers: requestHeaders
+      headers: requestHeaders,
+      signal: AbortSignal.timeout(10_000)
     };
 
     if (body !== undefined && method !== 'GET') {

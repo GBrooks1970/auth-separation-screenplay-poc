@@ -1,7 +1,7 @@
 ---
-version: 19
+version: 22
 created: 2026-12-10T18:41Z
-updated: 2026-12-18T08:21Z
+updated: 2026-12-21T22:41Z
 project: auth-separation-screenplay-poc
 type: implementation-plan-index
 language: en-GB
@@ -14,6 +14,7 @@ seeking approval. Keep older versions linked when a design changes.
 
 | Item | Design | Decision | Delivery |
 |---|---|---|---|
+| AUTH-POC-MAINT-02 | [XPS-01 Tranche 2 residual hardening, fail-closed gates, weekly audit and docs reconciliation v1](2026-12-21_auth-poc-maint-02-xps-01-residual-hardening.md) | Approved by Gary Brooks on 2026-12-21 (M2-D1 to M2-D5 option a; owner retains sole merge authority) | In progress (awaiting owner merge). [Local checks](../implementation-logs/2026-12-21_auth-poc-maint-02-xps-01-residual-hardening.md) |
 | POC-CAND-07 | [Start every scenario with fresh actors v2](2026-12-17_poc-cand-07-fresh-actors-per-scenario.md) | Approved by the project owner on 2026-12-17 | [PRs 34 and 35](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/35) merged and [verified on main](2026-12-17_poc-cand-07-fresh-actors-per-scenario.md#outcome) on 2026-12-18. [Local checks](../implementation-logs/2026-12-17_poc-cand-07-fresh-actors-per-scenario.md) |
 | POC-CAND-06 | [Give the contract's AuthZ error responses on both servers v2](2026-12-16_poc-cand-06-authz-contract-error-responses.md) | Approved by the project owner on 2026-12-16 | [PRs 31 and 32](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/32) merged and [verified on main](2026-12-16_poc-cand-06-authz-contract-error-responses.md#outcome) on 2026-12-16. [Local checks](../implementation-logs/2026-12-16_poc-cand-06-authz-contract-error-responses.md) |
 | POC-CAND-05 | [Keep the profile preferences a request does not send v2](2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) | Approved by the project owner on 2026-12-15 | [PRs 28 and 29](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/29) merged and [verified on main](2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md#outcome) on 2026-12-16. [Local checks](../implementation-logs/2026-12-15_poc-cand-05-keep-unsent-profile-preferences.md) |

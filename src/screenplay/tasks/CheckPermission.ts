@@ -15,6 +15,12 @@ export class CheckPermission extends Task {
     return task;
   }
 
+  static queryPermissionsCatalog(): CheckPermission {
+    const task = new CheckPermission('query the AuthZ permissions catalog', 'READ', 'UserRole');
+    task.isCatalogQuery = true;
+    return task;
+  }
+
   /** Sends the payload exactly as given, for requests the contract calls malformed. */
   static withRawPayload(payload: Record<string, unknown>): CheckPermission {
     const task = new CheckPermission('check permission with a raw payload', 'READ', 'UserRole');
@@ -23,6 +29,7 @@ export class CheckPermission extends Task {
   }
 
   private isRolesQuery: boolean = false;
+  private isCatalogQuery: boolean = false;
   private targetUserId?: string;
   private rawPayload?: Record<string, unknown>;
 
@@ -46,6 +53,11 @@ export class CheckPermission extends Task {
 
     if (this.isRolesQuery && this.targetUserId) {
       await api.sendRequest('GET', `http://localhost:3002/authz/roles/${encodeURIComponent(this.targetUserId)}`, undefined, headers);
+      return;
+    }
+
+    if (this.isCatalogQuery) {
+      await api.sendRequest('GET', 'http://localhost:3002/authz/permissions', undefined, headers);
       return;
     }
 
