@@ -1,6 +1,8 @@
 # auth-separation-screenplay-poc — Backlog
 
-**Version:** 24. `AUTH-POC-MAINT-02` implemented on 2026-12-21 on branch `maint/auth-poc-maint-02-xps-01-residual-hardening` under owner-approved [plan v1](implementation-plans/2026-12-21_auth-poc-maint-02-xps-01-residual-hardening.md) (subsuming `POC-CAND-02` and `POC-CAND-04`, awaiting owner merge authority). The ten roadmap tickets remain closed.
+**Version:** 25. `AUTH-POC-MAINT-02` closed on 2026-12-23: [PR #37](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/37) merged as `305a393`, exact-head `main` [CI run `51292128603`](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/51292128603) and [Pages run `51292128547`](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/51292128547) passed (`28/28` unit tests, `48/48` BDD scenarios on Node and Polyglot, `0` advisories across Node/Python/.NET 9, weekly `dependency-audit.yml` added), and live GitHub Pages returned HTTP `200` (`75,147` B). No item is outstanding; the project rests.
+
+Version 24 recorded `AUTH-POC-MAINT-02` as implemented on 2026-12-21 on branch `maint/auth-poc-maint-02-xps-01-residual-hardening` under owner-approved [plan v1](implementation-plans/2026-12-21_auth-poc-maint-02-xps-01-residual-hardening.md) (subsuming `POC-CAND-02` and `POC-CAND-04`, awaiting owner merge authority). The ten roadmap tickets remain closed.
 
 Version 23 closed POC-CAND-07 on 2026-12-18: [PR 34](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/34) merged as `5f210f8` and [PR 35](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/35) as `4ecea62`, and on main [CI run 50241102495](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/50241102495) reported 11 of 11 unit tests and 44 of 44 scenarios on both servers on Node 20 and 22. No item is outstanding. The ten roadmap tickets remain closed.
 

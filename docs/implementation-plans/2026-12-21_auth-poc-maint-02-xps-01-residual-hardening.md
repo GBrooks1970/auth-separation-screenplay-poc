@@ -1,15 +1,18 @@
 ---
 version: 1
 created: 2026-12-21T16:33Z
-updated: 2026-12-21T22:41Z
+updated: 2026-12-23T10:48Z
 project: auth-separation-screenplay-poc
 type: implementation-plan
 item: AUTH-POC-MAINT-02
-status: in-progress
+status: implemented
 approved: "2026-12-21"
 approved-by: Gary Brooks
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-23"
+delivered-by: Antigravity (merged on owner authority)
+pull-request: GBrooks1970/auth-separation-screenplay-poc#37
+merge-commit: 305a393
 language: en-GB
 ---
 
@@ -325,4 +328,5 @@ Implemented and verified locally on branch `maint/auth-poc-maint-02-xps-01-resid
   - **Local build & unit suite:** `npm run build` (`0` warnings, `0` errors); `npm run test:unit` = `28/28` passed (11 existing + 17 new negative-control/gate tests).
   - **Unified verification gate (`npm run verify`):** exit `0` across Steps 0 to 7 (`28/28` unit tests, 3 OpenAPI specs linted by `@redocly/cli`, AsyncAPI 3.0.0 valid, 48 Gherkin scenarios across 9 feature files, `check-api-docs` PASS with `4` contracts / `12` REST ops / `9` paths / `4` channels / `9` events / `32` schemas / `75147` bytes, **48 of 48** declared BDD scenarios passing on both Node.js SUT and Polyglot SUT, `218` steps each).
   - **Negative controls:** Workstream B tests-first (`83fa8a1`) exited `1`; Workstream C tests-first (`d8a50f5`) exited `1` on both Node and Polyglot (`48 scenarios: 2 failed, 46 passed`); pre-fix Polyglot probes confirmed empty `/docs` spec and unauthenticated `200` on `/events` and `/internal/reset`; post-fix probes confirmed `/docs` HTTP `200` with spec + SRI, `403` on unauthenticated/wrong-token internal routes, `400` on invalid JSON `PUT`, top-level `theme` ignored, and ports `3001-3003` free; disposable invalid-OpenAPI `$ref` probe exited `1` at Step 1 (`no-unresolved-refs`) and recovered cleanly to exit `0` upon restoration.
-  - **Records:** [implementation log](../implementation-logs/2026-12-21_auth-poc-maint-02-xps-01-residual-hardening.md) and [walkthrough](../walkthroughs/2026-12-21_auth-poc-maint-02-xps-01-residual-hardening.md). Hosted PR CI and post-merge main CI/Pages links will be appended upon merge.
+  - **Records:** [implementation log](../implementation-logs/2026-12-21_auth-poc-maint-02-xps-01-residual-hardening.md) and [walkthrough](../walkthroughs/2026-12-21_auth-poc-maint-02-xps-01-residual-hardening.md).
+  - **Merge & exact-head `main` verification (2026-12-23):** Owner authorised merge of [PR #37](https://github.com/GBrooks1970/auth-separation-screenplay-poc/pull/37) into `main` at `305a393` (`2026-12-23`); PR CI runs `50917077937` (Node 20/22) and `50917078311` (Node/Python/.NET audits) passed 5/5. Exact-head post-merge `main` runs [`51292128603`](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/51292128603) (`CI`) and [`51292128547`](https://github.com/GBrooks1970/auth-separation-screenplay-poc/actions/runs/51292128547) (`Pages`) both passed, and live GitHub Pages (`https://gbrooks1970.github.io/auth-separation-screenplay-poc/`) returned HTTP `200` (`75,147` bytes — `Authentication Separation Architecture — API Reference`). Plan closed (`status: implemented`, `delivered: "2026-12-23"`).
